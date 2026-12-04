@@ -296,6 +296,12 @@ button.g-row:active{opacity:.6}
 .ce-top{display:flex;align-items:center;gap:12px}
 .ce-top .memo{flex:1}
 .ce-prev{flex:none;width:44px;height:44px;background:color-mix(in srgb,var(--c) 15%,var(--sheet))}
+.ce-tabs{grid-template-columns:1fr 1.6fr}
+.ce-rec{display:flex;flex-direction:column}
+.ce-sum{display:flex;justify-content:space-between;align-items:baseline;padding:2px 0 6px;font-size:13px;color:var(--ink-2)}
+.ce-sum b{font-size:20px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.ce-mh{display:flex;justify-content:space-between;padding:16px 0 4px;font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.ce-tip{margin:0 0 4px;font-size:12.5px;color:var(--ink-3)}
 .ce-h{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--ink-2)}
 .ce-h span{font-weight:400;color:var(--ink-3)}
 .ce-colors{display:grid;grid-template-columns:repeat(9,1fr);gap:8px}
@@ -474,10 +480,14 @@ button.g-row:active{opacity:.6}
   <div id="catList" class="ce-list"></div>
   <div id="catEdit" class="ce-edit" hidden>
     <div class="ce-top"><span class="bub ce-prev" id="cePrev"></span><input class="memo" id="ceName" maxlength="10" placeholder="카테고리 이름" autocomplete="off"></div>
-    <div><h3 class="ce-h">색</h3><div class="ce-colors" id="ceColors"></div></div>
-    <div><h3 class="ce-h">아이콘 <span id="ceCount"></span></h3><div class="ce-icons" id="ceIcons"></div></div>
-    <p class="snote" id="ceNote" hidden></p>
-    <div class="actions"><button class="del" id="ceDel">삭제</button><button class="save" id="ceSave">저장</button></div>
+    <div class="segctl ce-tabs" id="ceTabs"><button data-t="rec" aria-pressed="false">기록</button><button data-t="look" aria-pressed="false">이름 · 색 · 아이콘</button></div>
+    <div id="ceRec" class="ce-rec"></div>
+    <div id="ceLook" class="ce-edit">
+      <div><h3 class="ce-h">색</h3><div class="ce-colors" id="ceColors"></div></div>
+      <div><h3 class="ce-h">아이콘 <span id="ceCount"></span></h3><div class="ce-icons" id="ceIcons"></div></div>
+      <p class="snote" id="ceNote" hidden></p>
+      <div class="actions"><button class="del" id="ceDel">삭제</button><button class="save" id="ceSave">저장</button></div>
+    </div>
   </div>
 </div>
 
@@ -855,6 +865,7 @@ let G=null;
 function finish(back){
   /* after saving or deleting: return to the group sheet it came from, otherwise close */
   const to=back||S.back; render();
+  if(to&&to.startsWith('cat:')){const id=to.slice(4);if(CAT[id]){editCat(id);showSheet(catSheet)}else hideSheet();return}
   if(to)openGroup(to);else hideSheet();
 }
 function openGroup(id){G=id;renderGroup();showSheet(group)}
@@ -978,6 +989,21 @@ function renderCats(){
     return;
   }
   $('#cePrev').style.setProperty('--c',CE.c); $('#cePrev').innerHTML=svgOf(CE.ic);
+  const recTab=CE.tab==='rec';
+  $('#ceTabs').hidden=CE.isNew; $('#ceRec').hidden=!recTab; $('#ceLook').hidden=recTab;
+  $('#ceTabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===CE.tab)));
+  if(recTab){
+    const its=data.items.filter(i=>i.cat===CE.id&&!i.ex).sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);
+    let h=`<div class="ce-sum"><span>전체 ${its.length}건</span><b>${won(sum(its))}원</b></div>`;
+    if(its.length)h+=`<p class="ce-tip">기록을 누르면 금액이나 카테고리를 바꿀 수 있어요</p>`;
+    let mk='';
+    its.forEach(i=>{const d=parse(i.date),k=i.date.slice(0,7);
+      if(k!==mk){mk=k;const ms=its.filter(x=>x.date.slice(0,7)===k);h+=`<div class="ce-mh"><span>${d.getFullYear()}년 ${d.getMonth()+1}월</span><span>${ms.length}건 · ${won(sum(ms))}원</span></div>`}
+      h+=rowHTML(i,`${d.getDate()}일 ${DOW[d.getDay()]}요일`)});
+    if(!its.length)h+=`<div class="g-empty">아직 이 카테고리 기록이 없어요</div>`;
+    $('#ceRec').innerHTML=h;
+    return;
+  }
   $('#ceColors').innerHTML=SWATCH.map(x=>`<button style="--c:${x}" data-col="${x}" aria-label="색 ${x}" aria-pressed="${x===CE.c}"></button>`).join('');
   $('#ceIcons').style.setProperty('--c',CE.c);
   $('#ceIcons').innerHTML=ICON_KEYS.map(k=>`<button data-ic="${k}" aria-label="${k}" aria-pressed="${k===CE.ic}">${svgOf(k)}</button>`).join('');
@@ -992,7 +1018,7 @@ function ceSaveState(){$('#ceSave').disabled=!$('#ceName').value.trim()}
 function ceDisarm(){clearTimeout(ceArmT);$('#ceDel').classList.remove('armed');$('#ceDel').textContent='삭제'}
 function editCat(id){
   const c=id?CAT[id]:null;
-  CE=c?{id:c.id,name:c.name,c:c.c,ic:c.ic||c.id,isNew:false}:{id:'u'+uid(),name:'',c:SWATCH[(CATS.length*5)%SWATCH.length],ic:'tag',isNew:true};
+  CE=c?{id:c.id,name:c.name,c:c.c,ic:c.ic||c.id,isNew:false,tab:'rec'}:{id:'u'+uid(),name:'',c:SWATCH[(CATS.length*5)%SWATCH.length],ic:'tag',isNew:true,tab:'look'};
   $('#ceName').value=CE.name; renderCats(); catSheet.scrollTop=0;
   if(CE.isNew)setTimeout(()=>$('#ceName').focus(),80);
 }
@@ -1005,6 +1031,9 @@ $('#catList').addEventListener('click',e=>{
   const r=e.target.closest('[data-ce]');if(r)editCat(r.dataset.ce);
 });
 $('#ceName').addEventListener('input',ceSaveState);
+$('#ceName').addEventListener('focus',()=>{if(CE&&CE.tab!=='look'){CE.tab='look';CE.name=$('#ceName').value;renderCats()}});
+$('#ceTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||!CE)return;CE.name=$('#ceName').value;CE.tab=b.dataset.t;renderCats()});
+$('#ceRec').addEventListener('click',e=>{const r=e.target.closest('.row');if(!r)return;const it=data.items.find(i=>i.id===r.dataset.id);if(it)openExpense(it,'cat:'+CE.id)});
 $('#ceColors').addEventListener('click',e=>{const b=e.target.closest('[data-col]');if(!b)return;CE.c=b.dataset.col;CE.name=$('#ceName').value;const y=catSheet.scrollTop;renderCats();catSheet.scrollTop=y});
 $('#ceIcons').addEventListener('click',e=>{const b=e.target.closest('[data-ic]');if(!b)return;CE.ic=b.dataset.ic;
   $('#ceIcons').querySelectorAll('[aria-pressed="true"]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');$('#cePrev').innerHTML=svgOf(CE.ic)});
