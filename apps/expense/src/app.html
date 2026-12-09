@@ -1091,18 +1091,19 @@ function fxState(){
   $('#fxSave').disabled=!($('#fxName').value.trim()&&n>0&&FX.day);
   $('#fxDay').value=FX.day?String(FX.day):'';
 }
-function openFx(id){
+function openFx(id,pre){
   const r=id?data.fixed.find(x=>x.id===id):null;
   const back=openEl===fxListSheet?'list':'sub';
-  FX=r?{id:r.id,day:r.day,isNew:false,back}:{id:'f'+uid(),day:0,isNew:true,back};
+  FX=r?{id:r.id,day:r.day,isNew:false,back}:{id:'f'+uid(),day:pre?pre.day:0,isNew:true,back};
   $('#fxResume').hidden=!(r&&r.to);
   $('#fxTitle').textContent=r?'고정비 수정':'고정비 등록';
-  $('#fxName').value=r?r.name:''; $('#fxAmt').value=r?won(r.amount):'';
+  $('#fxName').value=r?r.name:pre?pre.name:''; $('#fxAmt').value=r?won(r.amount):pre?won(pre.amount):'';
   $('#fxSave').textContent=r?'저장':'등록';
   $('#fxNote').textContent=r&&r.to?`${+r.to.slice(5)}월까지만 넣고 그만둔 고정비예요. 다시 넣기를 누르면 다음 달부터 다시 들어가요.`:r?'이번 달 기록도 같이 바뀌어요. 이번 달만 따로 바꾼 금액은 그대로 둬요.'
     :'매달 1일에 그 달 고정비로 미리 기록돼요. 등록하면 이번 달 것도 바로 기록해요.';
+  if(pre)$('#fxNote').textContent=`지난 기록에서 가져왔어요 (마지막 ${+pre.last.slice(5,7)}월 ${+pre.last.slice(8)}일). 금액과 결제일을 확인하고 등록해요. 이번 달에 이미 적어 둔 같은 이름 기록이 있으면 그 기록과 이어져요.`;
   fxState(); showSheet(fxSheet);
-  if(!r)setTimeout(()=>$('#fxName').focus(),80);
+  if(!r&&!pre)setTimeout(()=>$('#fxName').focus(),80);
 }
 $('#fxName').addEventListener('input',fxState);
 $('#fxAmt').addEventListener('input',e=>{const v=e.target.value.replace(/\D/g,'').slice(0,9);e.target.value=v?won(v):'';fxState()});
@@ -1112,18 +1113,31 @@ $('#fxBack').onclick=fxReturn;
 $('#fxResume').onclick=()=>{const r=fxRule(FX.id);if(!r)return;delete r.to;materializeFixed();persist();render();fxReturn();toast(`${r.name} 다시 넣을게요`)};
 /* settings: every 고정비 that goes in on the 1st */
 const fxListSheet=$('#fxListSheet');
+/* 고정비 written by hand before rules existed: one suggestion per name, from its latest record */
+let FXC=[];
+function fxCandidates(){
+  const have=new Set(data.fixed.map(r=>norm(r.name))), g={};
+  data.items.filter(i=>i.cat==='sub'&&!i.fx&&!i.ex&&i.memo).forEach(i=>{const k=norm(i.memo);if(!have.has(k))(g[k]=g[k]||[]).push(i)});
+  return Object.values(g).map(a=>{a.sort((x,y)=>y.date.localeCompare(x.date)||y.ts-x.ts);const l=a[0];
+    return {name:l.memo,amount:l.amount,day:parse(l.date).getDate(),last:l.date,months:new Set(a.map(i=>i.date.slice(0,7))).size}})
+    .sort((a,b)=>b.months-a.months||b.last.localeCompare(a.last));
+}
 function openFxList(){
   const on=data.fixed.filter(r=>!r.to||r.to>=CUR_M).sort((a,b)=>a.day-b.day||a.name.localeCompare(b.name)), off=data.fixed.filter(r=>r.to&&r.to<CUR_M);
   const next=data.fixed.filter(r=>!r.to||r.to>CUR_M);
   const row=(r,sub)=>`<button class="row${sub?' off':''}" data-fxe="${esc(r.id)}"><span class="bub" style="--c:${CAT.sub.c}">${icon('sub')}</span><span class="row-main"><span class="row-title">${esc(r.name)}</span><span class="row-sub">${sub||`매달 ${r.day}일 결제${r.to===CUR_M?' · 이번 달까지':''}`}</span></span><span class="row-amt">${won(r.amount)}원</span></button>`;
   $('#fxlSum').innerHTML=`<div class="g-total">${won(next.reduce((t,r)=>t+r.amount,0))}<small>원</small></div><div class="g-meta">다음 달 1일에 ${next.length}건이 들어가요</div>`;
-  $('#fxlList').innerHTML=(on.length?on.map(r=>row(r)).join(''):`<div class="g-empty">등록한 고정비가 없어요<br>+ 추가로 이름, 금액, 결제일을 등록해요</div>`)+
-    (off.length?`<div class="fx-h">그만둔 고정비</div>`+off.map(r=>row(r,`${+r.to.slice(5)}월까지 냄`)).join(''):'');
+  FXC=fxCandidates();
+  $('#fxlList').innerHTML=(on.length?on.map(r=>row(r)).join(''):`<div class="g-empty">등록한 고정비가 없어요<br>${FXC.length?'아래 지난 기록에서 골라 등록하거나 + 추가를 눌러요':'+ 추가로 이름, 금액, 결제일을 등록해요'}</div>`)+
+    (off.length?`<div class="fx-h">그만둔 고정비</div>`+off.map(r=>row(r,`${+r.to.slice(5)}월까지 냄`)).join(''):'')+
+    (FXC.length?`<div class="fx-h">지난 기록에서 찾았어요<span>눌러서 등록</span></div>`+FXC.map((c,k)=>
+      `<button class="row" data-fxc="${k}"><span class="bub" style="--c:${CAT.sub.c}">${icon('sub')}</span><span class="row-main"><span class="row-title">${esc(c.name)}</span><span class="row-sub">${c.months}개월 기록 · 마지막 ${+c.last.slice(5,7)}월 ${+c.last.slice(8)}일</span></span><span class="row-amt">${won(c.amount)}원</span></button>`).join(''):'');
   showSheet(fxListSheet);
 }
 $('#fxListBtn').onclick=openFxList;
 $('#fxlAdd').onclick=()=>openFx(null);
-$('#fxlList').addEventListener('click',e=>{const b=e.target.closest('[data-fxe]');if(b)openFx(b.dataset.fxe)});
+$('#fxlList').addEventListener('click',e=>{const b=e.target.closest('[data-fxe]');if(b){openFx(b.dataset.fxe);return}
+  const c=e.target.closest('[data-fxc]');if(c&&FXC[+c.dataset.fxc])openFx(null,FXC[+c.dataset.fxc])});
 $('#fxSave').onclick=()=>{
   const name=$('#fxName').value.trim().slice(0,30), amount=Number($('#fxAmt').value.replace(/\D/g,''));
   if(!name||!(amount>0)||!FX.day)return;
