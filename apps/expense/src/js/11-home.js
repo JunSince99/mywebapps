@@ -71,5 +71,7 @@ function setTab(t){
 $('#prevM').onclick=()=>shiftMonth(-1);
 $('#nextM').onclick=()=>shiftMonth(1);
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+/* done animating: drop the class so redraws (tapping a day bar) don't slide in again */
+document.querySelectorAll('.view').forEach(v=>v.addEventListener('animationend',()=>v.classList.remove('enter')));
 window.addEventListener('scroll',()=>$('#topbar').classList.toggle('scrolled',scrollY>4),{passive:true});
 $('#addBtn').onclick=()=>openExpense(null);

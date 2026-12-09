@@ -84,7 +84,8 @@ button.tile:active{transform:scale(.97)}
 .mini{height:24px;padding:0 7px;border-radius:12px;background:var(--fill-2);color:var(--ink-2);font-size:11px;font-weight:600;white-space:nowrap}
 .mini.on{background:var(--c);color:#fff}
 .mini:active{opacity:.6}
-.view.enter{animation:enter .28s var(--ease)}
+/* the stats header repeats the hero (same place, same text): it stays put, only what is below slides in */
+#view-list.enter,#view-stats.enter #stats>:not(.st-top){animation:enter .28s var(--ease)}
 @keyframes enter{from{opacity:0;transform:translateY(6px)}}
 
 .banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;
