@@ -282,8 +282,6 @@ button.g-row:active{opacity:.6}
 /* 고정비 rules */
 .fx-h{margin:18px 2px 8px;display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:700;color:var(--ink-2)}
 .fx-h span{font-weight:500;font-size:12px;color:var(--ink-3)}
-.row.up .row-amt{color:var(--ink-2)}
-.row.up .bub{opacity:.55}
 .fx-form{display:flex;flex-direction:column;gap:14px}
 .fx-f{display:flex;flex-direction:column;gap:6px}
 .fx-f>span{font-size:12.5px;font-weight:600;color:var(--ink-2);padding-left:2px}
@@ -597,11 +595,10 @@ data.items.forEach(i=>{i.cat=mapCat(i.cat)});
 if(!(data.v>=2)){data.items.forEach(i=>{if(String(i.id).startsWith('m-')&&i.cat==='shop')i.cat='clothing'});data.v=2;persist()}
 
 /* 고정비: rules {id,name,amount,day,from:'YYYY-MM',skip:[months],over:{month:amount}}.
-   On its payment day each month a rule becomes an ordinary 고정비 record tagged fx (rule id) and fxm (month),
+   On the 1st of each month every rule becomes an ordinary 고정비 record dated the 1st, tagged fx (rule id) and fxm (month),
    so the month's record can be edited or deleted like any other. Deleting it skips that month; it is never re-added. */
 const CUR_M=TODAY.slice(0,7);
 const nextM=k=>{let [y,m]=k.split('-').map(Number);m++;if(m>12){m=1;y++}return `${y}-${p2(m)}`};
-const fxDate=(r,k)=>{const [y,m]=k.split('-').map(Number);return `${k}-${p2(Math.min(r.day,new Date(y,m,0).getDate()))}`};
 const fxAmt=(r,k)=>r.over&&r.over[k]>0?r.over[k]:r.amount;
 const fxItem=(r,k)=>data.items.find(i=>i.fx===r.id&&i.fxm===k);
 function materializeFixed(){
@@ -609,17 +606,15 @@ function materializeFixed(){
   data.fixed.forEach(r=>{
     for(let k=r.from;k<=CUR_M;k=nextM(k)){
       if((r.skip||[]).includes(k)||fxItem(r,k))continue;
-      const d=fxDate(r,k); if(d>TODAY)continue;
-      data.items.push({id:uid(),amount:fxAmt(r,k),cat:'sub',memo:r.name,date:d,ts:Date.now(),fx:r.id,fxm:k});n++;
+      data.items.push({id:uid(),amount:fxAmt(r,k),cat:'sub',memo:r.name,date:k+'-01',ts:Date.now(),fx:r.id,fxm:k});n++;
       if(r.over)delete r.over[k];
     }
   });
   return n;
 }
-/* this month's payments that haven't come yet */
-const fxUpcoming=()=>data.fixed.filter(r=>r.from<=CUR_M&&!(r.skip||[]).includes(CUR_M)&&!fxItem(r,CUR_M)&&fxDate(r,CUR_M)>TODAY)
-  .sort((a,b)=>a.day-b.day);
-if(materializeFixed())persist();
+/* v3: records used to be added on the payment day; they all sit on the 1st now */
+if(!(data.v>=3)){data.items.forEach(i=>{if(i.fx&&i.fxm)i.date=i.fxm+'-01'});data.v=3}
+materializeFixed();persist();
 
 /* view state */
 let vy=today.getFullYear(), vm=today.getMonth(), tab='list', statSel=null;
@@ -669,7 +664,7 @@ function compare(items,refund){
 function renderTiles(items,refund){
   const subs=items.filter(i=>GROUPS.sub.cats.includes(i.cat)), tr=items.filter(i=>i.cat==='transit');
   $('#tileSub').innerHTML=`<span class="tile-head"><span class="tile-ic" style="--c:${CAT.sub.c}">${icon('sub')}</span>${esc(CAT.sub.name)}</span>`+
-    `<span class="tile-val">${won(sum(subs))}원</span><span class="tile-sub">${(()=>{const up=isCur()?fxUpcoming():[];return up.length?`예정 ${won(up.reduce((t,r)=>t+fxAmt(r,CUR_M),0))}원`:subs.length?subs.length+'건 보기':'기록 없음'})()}${CHEV}</span>`;
+    `<span class="tile-val">${won(sum(subs))}원</span><span class="tile-sub">${subs.length?subs.length+'건 보기':'기록 없음'}${CHEV}</span>`;
   $('#tileTransit').innerHTML=`<span class="tile-head"><span class="tile-ic" style="--c:${CAT.transit.c}">${icon('transit')}</span>${esc(CAT.transit.name)}${isCur()?`<span class="minis">${Object.entries(COMMUTE).map(([k,n])=>{const on=!!commuteToday(k);return `<button class="mini${on?' on':''}" data-cm="${k}" aria-pressed="${on}" aria-label="오늘 ${n} ${on?'기록됨, 누르면 취소':won(FARE)+'원 기록'}">${n}</button>`}).join('')}</span>`:''}</span>`+
     `<span class="tile-val">${won(sum(tr)-refund)}원</span>`+
     `<span class="tile-sub">${tr.length?tr.length+'건':'기록 없음'}${refund?` · <span class="on">환급 −${won(refund)}</span>`:''}${CHEV}</span>`;
@@ -839,25 +834,23 @@ function sheetDate(s){
   return `${d.getMonth()+1}월 ${d.getDate()}일 (${DOW[d.getDay()]})`;
 }
 function renderSheet(){
-  const fm=S.mode==='fxmonth', ref=S.mode==='refund'||S.mode==='budget'||fm, bud=S.mode==='budget';
-  const fxr=fm?data.fixed.find(r=>r.id===S.fx):null, fxi=!ref&&S.id?data.items.find(i=>i.id===S.id):null, fxOf=fxi&&fxi.fx?data.fixed.find(r=>r.id===fxi.fx):null;
-  $('#sheetTitle').textContent=fm?`${+CUR_M.slice(5)}월 ${fxr?fxr.name:''}`:bud?'한 달 예산':ref?'K-패스 환급':S.id?'지출 수정':'새 지출';
+  const ref=S.mode==='refund'||S.mode==='budget', bud=S.mode==='budget';
+  const fxi=!ref&&S.id?data.items.find(i=>i.id===S.id):null, fxOf=fxi&&fxi.fx?data.fixed.find(r=>r.id===fxi.fx):null;
+  $('#sheetTitle').textContent=bud?'한 달 예산':ref?'K-패스 환급':S.id?'지출 수정':'새 지출';
   $('#dateBox').hidden=ref; $('#cats').hidden=ref; memo.hidden=ref; $('#sheetNote').hidden=!ref&&!fxOf;
-  if(fxOf)$('#sheetNote').textContent=`매달 ${fxOf.day}일 고정비로 자동 기록된 거예요. 여기서 바꾸면 이 달 기록만 바뀌어요.`;
-  if(fm)$('#sheetNote').textContent=`${fxr?fxr.day:''}일에 자동으로 기록돼요. 여기서는 이번 달 금액만 바꿔요.`;
-  else if(bud)$('#sheetNote').textContent='매달 이만큼 안에서 쓰는 걸 목표로 해요. 환급을 뺀 지출로 계산해요.';
+  if(fxOf)$('#sheetNote').textContent=`매달 1일에 미리 넣어 둔 고정비예요 (${fxOf.day}일 결제). 여기서 바꾸면 이 달 기록만 바뀌어요.`;
+  if(bud)$('#sheetNote').textContent='매달 이만큼 안에서 쓰는 걸 목표로 해요. 환급을 뺀 지출로 계산해요.';
   else if(ref){const m=+S.rkey.slice(5);$('#sheetNote').textContent=`환급받은 금액을 ${m}월 교통비에서 빼고, 총 지출에도 반영해요.`}
-  $('#phText').textContent=fm?'이번 달 금액':bud?'한 달 예산':ref?'환급받은 금액':'얼마 썼나요?';
+  $('#phText').textContent=bud?'한 달 예산':ref?'환급받은 금액':'얼마 썼나요?';
   $('#dLabel').textContent=sheetDate(S.date);
   $('#dNext').disabled=S.date>=TODAY;
   amountEl.classList.toggle('empty',!S.amt);
   amountEl.classList.toggle('long',S.amt.length>7);
   $('#amtNum').textContent=S.amt?won(S.amt):'0';
   document.querySelectorAll('.cat').forEach(b=>{const on=b.dataset.cat===S.cat;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
-  delBtn.hidden=fm?false:bud?!data.budget:ref?!data.refunds[S.rkey]:!S.id;
-  if(fm&&!delBtn.classList.contains('armed'))delBtn.textContent='건너뛰기';
+  delBtn.hidden=bud?!data.budget:ref?!data.refunds[S.rkey]:!S.id;
   const n=Number(S.amt||0);
-  if(ref){saveBtn.disabled=!(n>0);saveBtn.textContent=n>0?(fm?'이번 달만 바꾸기':bud?'정하기':'반영하기'):'금액을 입력하세요';return}
+  if(ref){saveBtn.disabled=!(n>0);saveBtn.textContent=n>0?(bud?'정하기':'반영하기'):'금액을 입력하세요';return}
   saveBtn.disabled=!(n>0&&S.cat);
   saveBtn.textContent=n<=0?'금액을 입력하세요':!S.cat?'카테고리를 고르세요':S.id?'수정하기':'기록하기';
 }
@@ -869,11 +862,6 @@ function openExpense(item,back,presetCat){
 }
 function openRefund(back){
   S.mode='refund'; S.back=back||null; S.rkey=mkey(vy,vm); S.amt=data.refunds[S.rkey]?String(data.refunds[S.rkey]):'';
-  disarm(); renderSheet(); showSheet(sheet);
-}
-function openFxMonth(id){
-  const r=data.fixed.find(x=>x.id===id);if(!r)return;
-  S.mode='fxmonth'; S.fx=id; S.back='sub'; S.amt=String(fxAmt(r,CUR_M));
   disarm(); renderSheet(); showSheet(sheet);
 }
 function openBudget(){
@@ -892,11 +880,6 @@ function press(k){
 function shiftDate(k){const d=parse(S.date);d.setDate(d.getDate()+k);const s=ymd(d);if(s>TODAY)return;S.date=s;renderSheet()}
 function save(){
   const n=Number(S.amt);
-  if(S.mode==='fxmonth'){
-    const r=data.fixed.find(x=>x.id===S.fx);if(!r||!(n>0))return;
-    r.over=r.over||{}; if(n===r.amount)delete r.over[CUR_M];else r.over[CUR_M]=n;
-    persist(); finish(); toast(`이번 달 ${r.name} ${won(n)}원으로 바꿨어요`); return;
-  }
   if(S.mode==='budget'){if(!(n>0))return;data.budget=n;persist();hideSheet();render();toast(`한 달 예산을 ${won(n)}원으로 정했어요`);return}
   if(S.mode==='refund'){
     if(!(n>0))return;
@@ -916,14 +899,9 @@ function save(){
   toast((wasEdit?'수정했어요':'기록했어요')+(grouped&&!S.back?` · ${GROUPS[GROUP_OF[it.cat]].name}에 담았어요`:''));
 }
 let armT;
-function disarm(){clearTimeout(armT);delBtn.classList.remove('armed');delBtn.textContent=S.mode==='fxmonth'?'건너뛰기':'삭제'}
+function disarm(){clearTimeout(armT);delBtn.classList.remove('armed');delBtn.textContent='삭제'}
 delBtn.onclick=()=>{
-  if(!delBtn.classList.contains('armed')){delBtn.classList.add('armed');delBtn.textContent=S.mode==='fxmonth'?'이번 달 안 냄':'정말 삭제';armT=setTimeout(disarm,2500);return}
-  if(S.mode==='fxmonth'){
-    const r=data.fixed.find(x=>x.id===S.fx);if(!r)return;
-    r.skip=[...(r.skip||[]),CUR_M]; persist(); finish();
-    toast(`이번 달 ${r.name} 건너뛰어요`,()=>{r.skip=r.skip.filter(k=>k!==CUR_M);persist();render();if(openEl===group)renderGroup()}); return;
-  }
+  if(!delBtn.classList.contains('armed')){delBtn.classList.add('armed');delBtn.textContent='정말 삭제';armT=setTimeout(disarm,2500);return}
   if(S.mode==='budget'){const prev=data.budget;delete data.budget;persist();hideSheet();render();
     toast('예산을 지웠어요',()=>{data.budget=prev;persist();render()});return}
   if(S.mode==='refund'){
@@ -986,13 +964,9 @@ function renderGroup(){
       `<button class="g-row" id="gRefund"><span>실제 환급</span><span>${refund?`<span class="good">−${won(refund)}원</span>`:'입력하기'}${CHEV}</span></button></div>`:'');
   $('#gAdd').lastChild.textContent=G==='sub'?'고정비 등록':'추가';
   let list=items.length
-    ?items.map(i=>{const d=parse(i.date);return rowHTML(i,`${d.getDate()}일 ${DOW[d.getDay()]}요일${i.fx?' · 자동':''}${c.cats.length>1?` · ${CAT[i.cat].name}`:""}`)}).join('')
+    ?items.map(i=>{const d=parse(i.date);return rowHTML(i,`${(()=>{const r=i.fx&&data.fixed.find(x=>x.id===i.fx);return r?`매달 ${r.day}일 결제 · 자동`:`${d.getDate()}일 ${DOW[d.getDay()]}요일`})()}${c.cats.length>1?` · ${CAT[i.cat].name}`:""}`)}).join('')
     :`<div class="g-empty">${vm+1}월 ${c.name} 기록이 없어요</div>`;
   if(G==='sub'){
-    const up=isCur()?fxUpcoming():[];
-    if(up.length)list=`<div class="fx-h">이번 달 예정<span>결제일에 자동으로 기록돼요</span></div>`+up.map(r=>{const d=parse(fxDate(r,CUR_M)), o=r.over&&r.over[CUR_M]>0;
-      return `<button class="row up" data-fxm="${esc(r.id)}"><span class="bub" style="--c:${CAT.sub.c}">${icon('sub')}</span><span class="row-main"><span class="row-title">${esc(r.name)}</span><span class="row-sub">${d.getDate()}일 ${DOW[d.getDay()]}요일 예정${o?' · 이번 달만 변경':''}</span></span><span class="row-amt">${won(fxAmt(r,CUR_M))}원</span></button>`}).join('')+
-      `<div class="fx-h">기록됨</div>`+list;
     list+=`<div class="fx-h">매달 나가는 돈<span>${data.fixed.length?`매달 ${won(data.fixed.reduce((t,r)=>t+r.amount,0))}원`:''}</span></div>`+
       (data.fixed.length?[...data.fixed].sort((a,b)=>a.day-b.day).map(r=>`<button class="row" data-fx="${esc(r.id)}"><span class="bub" style="--c:${CAT.sub.c}">${icon('sub')}</span><span class="row-main"><span class="row-title">${esc(r.name)}</span><span class="row-sub">매달 ${r.day}일</span></span><span class="row-amt">${won(r.amount)}원</span></button>`).join('')
         :`<div class="g-empty" style="padding-block:18px">결제일과 금액을 등록해 두면<br>매달 그날 자동으로 기록돼요</div>`);
@@ -1007,7 +981,6 @@ group.addEventListener('click',e=>{
   const cm=e.target.closest('[data-cm]');if(cm){toggleCommute(cm.dataset.cm);return}
   if(e.target.closest('#gRefund')){openRefund(G);return}
   const fr=e.target.closest('[data-fx]');if(fr){openFx(fr.dataset.fx);return}
-  const um=e.target.closest('[data-fxm]');if(um){openFxMonth(um.dataset.fxm);return}
   const r=e.target.closest('.row'); if(!r)return;
   const it=data.items.find(i=>i.id===r.dataset.id); if(it)openExpense(it,G);
 });
@@ -1049,8 +1022,8 @@ function openFx(id){
   $('#fxTitle').textContent=r?'고정비 수정':'고정비 등록';
   $('#fxName').value=r?r.name:''; $('#fxAmt').value=r?won(r.amount):'';
   $('#fxDel').hidden=!r; fxDisarm();
-  $('#fxNote').textContent=r?'바꾼 금액과 결제일은 아직 기록되지 않은 달부터 적용돼요. 이미 기록된 달은 그 기록을 눌러 바꿔요.'
-    :'결제일이 되면 그 달 고정비로 자동 기록돼요. 결제일이 이미 지났으면 이번 달 것도 바로 기록해요.';
+  $('#fxNote').textContent=r?'바꾼 금액은 다음 달부터 적용돼요. 이번 달 기록은 고정비 목록에서 눌러 바꿔요.'
+    :'매달 1일에 그 달 고정비로 미리 기록돼요. 등록하면 이번 달 것도 바로 기록해요.';
   fxState(); showSheet(fxSheet);
   if(!r)setTimeout(()=>$('#fxName').focus(),80);
 }
@@ -1070,8 +1043,8 @@ $('#fxSave').onclick=()=>{
     const mine=data.items.find(i=>!i.fx&&i.cat==='sub'&&i.date.slice(0,7)===CUR_M&&norm(i.memo)===norm(name));
     if(mine)Object.assign(mine,{fx:r.id,fxm:CUR_M});
     data.fixed.push(r);
-    const added=materializeFixed();
-    msg=added?`등록했어요 · 이번 달 ${won(amount)}원도 기록했어요`:mine?'등록했어요 · 이번 달 기록과 연결했어요':`등록했어요 · ${FX.day}일에 기록돼요`;
+    materializeFixed();
+    msg=mine?'등록했어요 · 이번 달 기록과 연결했어요':`등록했어요 · 이번 달 ${won(amount)}원도 기록했어요`;
   }else{
     const r=data.fixed.find(x=>x.id===FX.id);if(!r)return;
     Object.assign(r,{name,amount,day:FX.day}); materializeFixed(); msg='고정비를 바꿨어요';
