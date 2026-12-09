@@ -1,26 +1,31 @@
-// Builds 지출 기록 (installable web app) from src/app.html.
+// Builds 지출 기록 (installable web app) from src/app.html, src/styles.css and src/js/*.js.
 // Output goes to the folder given as the first argument (the root build passes dist/expense),
 // or to ./dist when run on its own. Paths are relative, so the app works under any URL prefix.
-import { readFileSync, writeFileSync, rmSync, mkdirSync, cpSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, rmSync, mkdirSync, cpSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { resolve, dirname } from 'node:path';
+import { resolve, dirname, join } from 'node:path';
 
 const OUT = resolve(process.argv[2] || 'dist');
 process.chdir(dirname(fileURLToPath(import.meta.url)));
 
 const swTemplate = readFileSync('tools/sw.template.js', 'utf8');
 const raw = readFileSync('src/app.html', 'utf8');
+const css = readFileSync('src/styles.css', 'utf8');
 const cloud = readFileSync('../../shared/cloud.js', 'utf8'); // auto backup, shared by all apps
 const icons = readFileSync('src/icons.js', 'utf8'); // icon choices for categories
-const version = createHash('sha256').update(raw + swTemplate + cloud + icons + readFileSync('build.mjs', 'utf8')).digest('hex').slice(0, 10);
-const src = raw.replaceAll('__APP_VERSION__', version);
-const title = (src.match(/<title>([\s\S]*?)<\/title>/) || [, '지출 기록'])[1];
-const style = src.match(/<style>[\s\S]*?<\/style>/)[0];
-const body = src
+// App code: src/js/*.js in name order, all in one shared scope (see src/js/README.md).
+const jsFiles = readdirSync('src/js').filter(f => f.endsWith('.js')).sort();
+const js = jsFiles.map(f => `/* ---- ${f} ---- */\n${readFileSync(join('src/js', f), 'utf8')}`).join('\n');
+const version = createHash('sha256')
+  .update([raw, css, js, swTemplate, cloud, icons, readFileSync('build.mjs', 'utf8')].join('\0'))
+  .digest('hex').slice(0, 10);
+const title = (raw.match(/<title>([\s\S]*?)<\/title>/) || [, '지출 기록'])[1];
+const app = `<script>\n(function(){\n'use strict';\n${js.replaceAll('__APP_VERSION__', version)}\n})();\n</script>`;
+const body = raw
   .replace(/<title>[\s\S]*?<\/title>\s*/, '')
   .replace(/<meta name="claude:[^>]*>\s*/g, '')
-  .replace(style, '')
+  .replace(/<!--\s*\n[\s\S]*?-->\s*/, '') // the note for editors at the top
   .trim();
 
 const html = `<!doctype html>
@@ -47,10 +52,14 @@ html{-webkit-text-size-adjust:100%;overscroll-behavior:none}
 body{margin:0;-webkit-touch-callout:none}
 [hidden]{display:none!important}
 </style>
-${style}
+<style>
+${css}</style>
 </head>
 <body>
-${body.replace('<!--CLOUD-->', () => `<script>\n${cloud}\n</script>`).replace('<!--ICONS-->', () => `<script>\n${icons}\n</script>`)}
+${body
+  .replace('<!--CLOUD-->', () => `<script>\n${cloud}\n</script>`)
+  .replace('<!--ICONS-->', () => `<script>\n${icons}\n</script>`)
+  .replace('<!--APP-->', () => app)}
 <script>
 if('serviceWorker' in navigator){
   // A new version takes over when the server has one; reload into it, but never while a sheet is open.

@@ -26,3 +26,10 @@ What works (apps/gta6):
 Debugging tip: measure on the device first. Show `screen`, `innerHeight`, `clientHeight`,
 `visualViewport.height`, and the safe-area insets behind a visible button (triple-tap zooms on iOS).
 Simulated runs in Playwright do not reproduce this bug.
+
+## apps/expense structure
+
+Markup in `src/app.html`, styles in `src/styles.css`, code split into `src/js/NN-name.js` (joined in name order
+into one script by `build.mjs`). Read `src/js/README.md` before adding features: data code (00–07) has no DOM,
+every change goes through `commit()`, sheets return with `goBack(to)`.
+Tests: `node build.mjs && node tools/test-domain.cjs && node tools/smoke.cjs` (from apps/expense).
