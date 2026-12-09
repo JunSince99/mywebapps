@@ -279,6 +279,19 @@ button.g-row:active{opacity:.6}
 .srow svg{flex:none;width:18px;height:18px;color:var(--ink-3)}
 .segctl.kp{grid-template-columns:repeat(3,1fr)}
 .segctl.kp button{font-size:13px}
+/* 고정비 rules */
+.fx-h{margin:18px 2px 8px;display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:700;color:var(--ink-2)}
+.fx-h span{font-weight:500;font-size:12px;color:var(--ink-3)}
+.row.up .row-amt{color:var(--ink-2)}
+.row.up .bub{opacity:.55}
+.fx-form{display:flex;flex-direction:column;gap:14px}
+.fx-f{display:flex;flex-direction:column;gap:6px}
+.fx-f>span{font-size:12.5px;font-weight:600;color:var(--ink-2);padding-left:2px}
+.fx-amt{position:relative}
+.fx-amt em{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--ink-2)}
+.fx-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.fx-days button{height:36px;border-radius:10px;background:var(--fill);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.fx-days button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .snote{margin:10px 2px 0;font-size:12.5px;line-height:1.5;color:var(--ink-2)}
 .srow.danger b{color:var(--bad)}
 /* category editor */
@@ -491,6 +504,23 @@ button.g-row:active{opacity:.6}
   </div>
 </div>
 
+<div class="sheet" id="fxSheet" role="dialog" aria-modal="true" aria-labelledby="fxTitle" tabindex="-1">
+  <div class="sheet-top">
+    <div class="grab"><span></span></div>
+    <div class="sheet-head">
+      <h2 id="fxTitle">고정비</h2>
+      <button class="chip-btn" id="fxBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>목록</button>
+    </div>
+  </div>
+  <div class="fx-form">
+    <label class="fx-f"><span>이름</span><input class="memo" id="fxName" maxlength="30" placeholder="예: 넷플릭스, 휴대폰 요금" autocomplete="off"></label>
+    <label class="fx-f"><span>매달 금액</span><span class="fx-amt"><input class="memo" id="fxAmt" inputmode="numeric" placeholder="0" autocomplete="off"><em>원</em></span></label>
+    <div class="fx-f"><span id="fxDayLabel">결제일</span><div class="fx-days" id="fxDays"></div></div>
+  </div>
+  <p class="snote" id="fxNote"></p>
+  <div class="actions"><button class="del" id="fxDel">삭제</button><button class="save" id="fxSave">저장</button></div>
+</div>
+
 <div class="toast" id="toast" role="status"><span id="toastText"></span><button id="undoBtn" hidden>되돌리기</button></div>
 
 <!--CLOUD-->
@@ -560,10 +590,36 @@ function persist(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
 let data=load()||{items:[]};
 if(!data.refunds||typeof data.refunds!=='object')data.refunds={};
 if(!data.kpass)data.kpass='general';
+if(!Array.isArray(data.fixed))data.fixed=[];
 applyCats();
 data.items.forEach(i=>{i.cat=mapCat(i.cat)});
 /* v2: the old app's "clothing" was imported as 쇼핑; it has its own 의류 category now */
 if(!(data.v>=2)){data.items.forEach(i=>{if(String(i.id).startsWith('m-')&&i.cat==='shop')i.cat='clothing'});data.v=2;persist()}
+
+/* 고정비: rules {id,name,amount,day,from:'YYYY-MM',skip:[months],over:{month:amount}}.
+   On its payment day each month a rule becomes an ordinary 고정비 record tagged fx (rule id) and fxm (month),
+   so the month's record can be edited or deleted like any other. Deleting it skips that month; it is never re-added. */
+const CUR_M=TODAY.slice(0,7);
+const nextM=k=>{let [y,m]=k.split('-').map(Number);m++;if(m>12){m=1;y++}return `${y}-${p2(m)}`};
+const fxDate=(r,k)=>{const [y,m]=k.split('-').map(Number);return `${k}-${p2(Math.min(r.day,new Date(y,m,0).getDate()))}`};
+const fxAmt=(r,k)=>r.over&&r.over[k]>0?r.over[k]:r.amount;
+const fxItem=(r,k)=>data.items.find(i=>i.fx===r.id&&i.fxm===k);
+function materializeFixed(){
+  let n=0;
+  data.fixed.forEach(r=>{
+    for(let k=r.from;k<=CUR_M;k=nextM(k)){
+      if((r.skip||[]).includes(k)||fxItem(r,k))continue;
+      const d=fxDate(r,k); if(d>TODAY)continue;
+      data.items.push({id:uid(),amount:fxAmt(r,k),cat:'sub',memo:r.name,date:d,ts:Date.now(),fx:r.id,fxm:k});n++;
+      if(r.over)delete r.over[k];
+    }
+  });
+  return n;
+}
+/* this month's payments that haven't come yet */
+const fxUpcoming=()=>data.fixed.filter(r=>r.from<=CUR_M&&!(r.skip||[]).includes(CUR_M)&&!fxItem(r,CUR_M)&&fxDate(r,CUR_M)>TODAY)
+  .sort((a,b)=>a.day-b.day);
+if(materializeFixed())persist();
 
 /* view state */
 let vy=today.getFullYear(), vm=today.getMonth(), tab='list', statSel=null;
@@ -613,7 +669,7 @@ function compare(items,refund){
 function renderTiles(items,refund){
   const subs=items.filter(i=>GROUPS.sub.cats.includes(i.cat)), tr=items.filter(i=>i.cat==='transit');
   $('#tileSub').innerHTML=`<span class="tile-head"><span class="tile-ic" style="--c:${CAT.sub.c}">${icon('sub')}</span>${esc(CAT.sub.name)}</span>`+
-    `<span class="tile-val">${won(sum(subs))}원</span><span class="tile-sub">${subs.length?subs.length+'건 보기':'기록 없음'}${CHEV}</span>`;
+    `<span class="tile-val">${won(sum(subs))}원</span><span class="tile-sub">${(()=>{const up=isCur()?fxUpcoming():[];return up.length?`예정 ${won(up.reduce((t,r)=>t+fxAmt(r,CUR_M),0))}원`:subs.length?subs.length+'건 보기':'기록 없음'})()}${CHEV}</span>`;
   $('#tileTransit').innerHTML=`<span class="tile-head"><span class="tile-ic" style="--c:${CAT.transit.c}">${icon('transit')}</span>${esc(CAT.transit.name)}${isCur()?`<span class="minis">${Object.entries(COMMUTE).map(([k,n])=>{const on=!!commuteToday(k);return `<button class="mini${on?' on':''}" data-cm="${k}" aria-pressed="${on}" aria-label="오늘 ${n} ${on?'기록됨, 누르면 취소':won(FARE)+'원 기록'}">${n}</button>`}).join('')}</span>`:''}</span>`+
     `<span class="tile-val">${won(sum(tr)-refund)}원</span>`+
     `<span class="tile-sub">${tr.length?tr.length+'건':'기록 없음'}${refund?` · <span class="on">환급 −${won(refund)}</span>`:''}${CHEV}</span>`;
@@ -783,21 +839,25 @@ function sheetDate(s){
   return `${d.getMonth()+1}월 ${d.getDate()}일 (${DOW[d.getDay()]})`;
 }
 function renderSheet(){
-  const ref=S.mode==='refund'||S.mode==='budget', bud=S.mode==='budget';
-  $('#sheetTitle').textContent=bud?'한 달 예산':ref?'K-패스 환급':S.id?'지출 수정':'새 지출';
-  $('#dateBox').hidden=ref; $('#cats').hidden=ref; memo.hidden=ref; $('#sheetNote').hidden=!ref;
-  if(bud)$('#sheetNote').textContent='매달 이만큼 안에서 쓰는 걸 목표로 해요. 환급을 뺀 지출로 계산해요.';
+  const fm=S.mode==='fxmonth', ref=S.mode==='refund'||S.mode==='budget'||fm, bud=S.mode==='budget';
+  const fxr=fm?data.fixed.find(r=>r.id===S.fx):null, fxi=!ref&&S.id?data.items.find(i=>i.id===S.id):null, fxOf=fxi&&fxi.fx?data.fixed.find(r=>r.id===fxi.fx):null;
+  $('#sheetTitle').textContent=fm?`${+CUR_M.slice(5)}월 ${fxr?fxr.name:''}`:bud?'한 달 예산':ref?'K-패스 환급':S.id?'지출 수정':'새 지출';
+  $('#dateBox').hidden=ref; $('#cats').hidden=ref; memo.hidden=ref; $('#sheetNote').hidden=!ref&&!fxOf;
+  if(fxOf)$('#sheetNote').textContent=`매달 ${fxOf.day}일 고정비로 자동 기록된 거예요. 여기서 바꾸면 이 달 기록만 바뀌어요.`;
+  if(fm)$('#sheetNote').textContent=`${fxr?fxr.day:''}일에 자동으로 기록돼요. 여기서는 이번 달 금액만 바꿔요.`;
+  else if(bud)$('#sheetNote').textContent='매달 이만큼 안에서 쓰는 걸 목표로 해요. 환급을 뺀 지출로 계산해요.';
   else if(ref){const m=+S.rkey.slice(5);$('#sheetNote').textContent=`환급받은 금액을 ${m}월 교통비에서 빼고, 총 지출에도 반영해요.`}
-  $('#phText').textContent=bud?'한 달 예산':ref?'환급받은 금액':'얼마 썼나요?';
+  $('#phText').textContent=fm?'이번 달 금액':bud?'한 달 예산':ref?'환급받은 금액':'얼마 썼나요?';
   $('#dLabel').textContent=sheetDate(S.date);
   $('#dNext').disabled=S.date>=TODAY;
   amountEl.classList.toggle('empty',!S.amt);
   amountEl.classList.toggle('long',S.amt.length>7);
   $('#amtNum').textContent=S.amt?won(S.amt):'0';
   document.querySelectorAll('.cat').forEach(b=>{const on=b.dataset.cat===S.cat;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
-  delBtn.hidden=bud?!data.budget:ref?!data.refunds[S.rkey]:!S.id;
+  delBtn.hidden=fm?false:bud?!data.budget:ref?!data.refunds[S.rkey]:!S.id;
+  if(fm&&!delBtn.classList.contains('armed'))delBtn.textContent='건너뛰기';
   const n=Number(S.amt||0);
-  if(ref){saveBtn.disabled=!(n>0);saveBtn.textContent=n>0?(bud?'정하기':'반영하기'):'금액을 입력하세요';return}
+  if(ref){saveBtn.disabled=!(n>0);saveBtn.textContent=n>0?(fm?'이번 달만 바꾸기':bud?'정하기':'반영하기'):'금액을 입력하세요';return}
   saveBtn.disabled=!(n>0&&S.cat);
   saveBtn.textContent=n<=0?'금액을 입력하세요':!S.cat?'카테고리를 고르세요':S.id?'수정하기':'기록하기';
 }
@@ -809,6 +869,11 @@ function openExpense(item,back,presetCat){
 }
 function openRefund(back){
   S.mode='refund'; S.back=back||null; S.rkey=mkey(vy,vm); S.amt=data.refunds[S.rkey]?String(data.refunds[S.rkey]):'';
+  disarm(); renderSheet(); showSheet(sheet);
+}
+function openFxMonth(id){
+  const r=data.fixed.find(x=>x.id===id);if(!r)return;
+  S.mode='fxmonth'; S.fx=id; S.back='sub'; S.amt=String(fxAmt(r,CUR_M));
   disarm(); renderSheet(); showSheet(sheet);
 }
 function openBudget(){
@@ -827,6 +892,11 @@ function press(k){
 function shiftDate(k){const d=parse(S.date);d.setDate(d.getDate()+k);const s=ymd(d);if(s>TODAY)return;S.date=s;renderSheet()}
 function save(){
   const n=Number(S.amt);
+  if(S.mode==='fxmonth'){
+    const r=data.fixed.find(x=>x.id===S.fx);if(!r||!(n>0))return;
+    r.over=r.over||{}; if(n===r.amount)delete r.over[CUR_M];else r.over[CUR_M]=n;
+    persist(); finish(); toast(`이번 달 ${r.name} ${won(n)}원으로 바꿨어요`); return;
+  }
   if(S.mode==='budget'){if(!(n>0))return;data.budget=n;persist();hideSheet();render();toast(`한 달 예산을 ${won(n)}원으로 정했어요`);return}
   if(S.mode==='refund'){
     if(!(n>0))return;
@@ -846,9 +916,14 @@ function save(){
   toast((wasEdit?'수정했어요':'기록했어요')+(grouped&&!S.back?` · ${GROUPS[GROUP_OF[it.cat]].name}에 담았어요`:''));
 }
 let armT;
-function disarm(){clearTimeout(armT);delBtn.classList.remove('armed');delBtn.textContent='삭제'}
+function disarm(){clearTimeout(armT);delBtn.classList.remove('armed');delBtn.textContent=S.mode==='fxmonth'?'건너뛰기':'삭제'}
 delBtn.onclick=()=>{
-  if(!delBtn.classList.contains('armed')){delBtn.classList.add('armed');delBtn.textContent='정말 삭제';armT=setTimeout(disarm,2500);return}
+  if(!delBtn.classList.contains('armed')){delBtn.classList.add('armed');delBtn.textContent=S.mode==='fxmonth'?'이번 달 안 냄':'정말 삭제';armT=setTimeout(disarm,2500);return}
+  if(S.mode==='fxmonth'){
+    const r=data.fixed.find(x=>x.id===S.fx);if(!r)return;
+    r.skip=[...(r.skip||[]),CUR_M]; persist(); finish();
+    toast(`이번 달 ${r.name} 건너뛰어요`,()=>{r.skip=r.skip.filter(k=>k!==CUR_M);persist();render();if(openEl===group)renderGroup()}); return;
+  }
   if(S.mode==='budget'){const prev=data.budget;delete data.budget;persist();hideSheet();render();
     toast('예산을 지웠어요',()=>{data.budget=prev;persist();render()});return}
   if(S.mode==='refund'){
@@ -856,8 +931,10 @@ delBtn.onclick=()=>{
     toast('환급을 지웠어요',()=>{data.refunds[k]=prev;persist();render()}); return;
   }
   const idx=data.items.findIndex(i=>i.id===S.id); if(idx<0)return;
-  const [it]=data.items.splice(idx,1); persist(); finish();
-  toast('삭제했어요',()=>{data.items.push(it);persist();render();if(openEl===group)renderGroup()});
+  const [it]=data.items.splice(idx,1), rule=it.fx&&data.fixed.find(r=>r.id===it.fx);
+  if(rule)rule.skip=[...(rule.skip||[]),it.fxm];
+  persist(); finish();
+  toast(rule?`삭제했어요 · ${+it.fxm.slice(5)}월 ${rule.name} 자동 기록도 건너뛰어요`:'삭제했어요',()=>{if(rule)rule.skip=rule.skip.filter(k=>k!==it.fxm);data.items.push(it);persist();render();if(openEl===group)renderGroup()});
 };
 $('#addBtn').onclick=()=>openExpense(null);
 /* group sheet: every 고정비 or 교통 item of the month, opened from its tile */
@@ -907,17 +984,30 @@ function renderGroup(){
     (G==='transit'?commuteHTML():'')+(G==='transit'?`<div class="g-rows" style="margin-top:14px"><div class="g-row"><span>사용 금액</span><span>${won(gross)}원</span></div>`+
       (()=>{const e=kpEstimate(items,vy,vm);return `<div class="g-row"><span>예상 환급 <small style="display:block;font-size:12px;color:var(--ink-3)">${e.amt?e.how:`${e.rides}회 탐 · ${KP_MIN}회부터 환급`} · ${(KP[data.kpass]||KP.general).name}</small></span><span>${e.amt?`<span class="good">−${won(e.amt)}원</span>`:'0원'}</span></div>`})()+
       `<button class="g-row" id="gRefund"><span>실제 환급</span><span>${refund?`<span class="good">−${won(refund)}원</span>`:'입력하기'}${CHEV}</span></button></div>`:'');
-  $('#gList').innerHTML=items.length
-    ?items.map(i=>{const d=parse(i.date);return rowHTML(i,`${d.getDate()}일 ${DOW[d.getDay()]}요일${c.cats.length>1?` · ${CAT[i.cat].name}`:""}`)}).join('')
+  $('#gAdd').lastChild.textContent=G==='sub'?'고정비 등록':'추가';
+  let list=items.length
+    ?items.map(i=>{const d=parse(i.date);return rowHTML(i,`${d.getDate()}일 ${DOW[d.getDay()]}요일${i.fx?' · 자동':''}${c.cats.length>1?` · ${CAT[i.cat].name}`:""}`)}).join('')
     :`<div class="g-empty">${vm+1}월 ${c.name} 기록이 없어요</div>`;
+  if(G==='sub'){
+    const up=isCur()?fxUpcoming():[];
+    if(up.length)list=`<div class="fx-h">이번 달 예정<span>결제일에 자동으로 기록돼요</span></div>`+up.map(r=>{const d=parse(fxDate(r,CUR_M)), o=r.over&&r.over[CUR_M]>0;
+      return `<button class="row up" data-fxm="${esc(r.id)}"><span class="bub" style="--c:${CAT.sub.c}">${icon('sub')}</span><span class="row-main"><span class="row-title">${esc(r.name)}</span><span class="row-sub">${d.getDate()}일 ${DOW[d.getDay()]}요일 예정${o?' · 이번 달만 변경':''}</span></span><span class="row-amt">${won(fxAmt(r,CUR_M))}원</span></button>`}).join('')+
+      `<div class="fx-h">기록됨</div>`+list;
+    list+=`<div class="fx-h">매달 나가는 돈<span>${data.fixed.length?`매달 ${won(data.fixed.reduce((t,r)=>t+r.amount,0))}원`:''}</span></div>`+
+      (data.fixed.length?[...data.fixed].sort((a,b)=>a.day-b.day).map(r=>`<button class="row" data-fx="${esc(r.id)}"><span class="bub" style="--c:${CAT.sub.c}">${icon('sub')}</span><span class="row-main"><span class="row-title">${esc(r.name)}</span><span class="row-sub">매달 ${r.day}일</span></span><span class="row-amt">${won(r.amount)}원</span></button>`).join('')
+        :`<div class="g-empty" style="padding-block:18px">결제일과 금액을 등록해 두면<br>매달 그날 자동으로 기록돼요</div>`);
+  }
+  $('#gList').innerHTML=list;
 }
 $('#tileSub').onclick=()=>openGroup('sub');
 $('#tileTransit').onclick=e=>{const cm=e.target.closest('[data-cm]');if(cm)toggleCommute(cm.dataset.cm);else openGroup('transit')};
 $('#tileTransit').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.id==='tileTransit'){e.preventDefault();openGroup('transit')}};
-$('#gAdd').onclick=()=>openExpense(null,G,G);
+$('#gAdd').onclick=()=>G==='sub'?openFx(null):openExpense(null,G,G);
 group.addEventListener('click',e=>{
   const cm=e.target.closest('[data-cm]');if(cm){toggleCommute(cm.dataset.cm);return}
   if(e.target.closest('#gRefund')){openRefund(G);return}
+  const fr=e.target.closest('[data-fx]');if(fr){openFx(fr.dataset.fx);return}
+  const um=e.target.closest('[data-fxm]');if(um){openFxMonth(um.dataset.fxm);return}
   const r=e.target.closest('.row'); if(!r)return;
   const it=data.items.find(i=>i.id===r.dataset.id); if(it)openExpense(it,G);
 });
@@ -943,6 +1033,58 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Backspace'){e.preventDefault();press('del')}
   else if(e.key==='Enter'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();save()}
 });
+
+/* 고정비 rule editor */
+const fxSheet=$('#fxSheet'); let FX=null;
+$('#fxDays').innerHTML=Array.from({length:31},(_,k)=>`<button data-day="${k+1}" aria-pressed="false">${k+1}</button>`).join('');
+function fxState(){
+  const n=Number($('#fxAmt').value.replace(/\D/g,''));
+  $('#fxSave').disabled=!($('#fxName').value.trim()&&n>0&&FX.day);
+  $('#fxDays').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.day===FX.day)));
+  $('#fxDayLabel').textContent=FX.day?`결제일 · 매달 ${FX.day}일${FX.day>28?' (없는 달은 말일)':''}`:'결제일';
+}
+function openFx(id){
+  const r=id?data.fixed.find(x=>x.id===id):null;
+  FX=r?{id:r.id,day:r.day,isNew:false}:{id:'f'+uid(),day:0,isNew:true};
+  $('#fxTitle').textContent=r?'고정비 수정':'고정비 등록';
+  $('#fxName').value=r?r.name:''; $('#fxAmt').value=r?won(r.amount):'';
+  $('#fxDel').hidden=!r; fxDisarm();
+  $('#fxNote').textContent=r?'바꾼 금액과 결제일은 아직 기록되지 않은 달부터 적용돼요. 이미 기록된 달은 그 기록을 눌러 바꿔요.'
+    :'결제일이 되면 그 달 고정비로 자동 기록돼요. 결제일이 이미 지났으면 이번 달 것도 바로 기록해요.';
+  fxState(); showSheet(fxSheet);
+  if(!r)setTimeout(()=>$('#fxName').focus(),80);
+}
+let fxArmT;
+function fxDisarm(){clearTimeout(fxArmT);$('#fxDel').classList.remove('armed');$('#fxDel').textContent='삭제'}
+$('#fxName').addEventListener('input',fxState);
+$('#fxAmt').addEventListener('input',e=>{const v=e.target.value.replace(/\D/g,'').slice(0,9);e.target.value=v?won(v):'';fxState()});
+$('#fxDays').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b){FX.day=+b.dataset.day;fxState()}});
+$('#fxBack').onclick=()=>openGroup('sub');
+$('#fxSave').onclick=()=>{
+  const name=$('#fxName').value.trim().slice(0,30), amount=Number($('#fxAmt').value.replace(/\D/g,''));
+  if(!name||!(amount>0)||!FX.day)return;
+  let msg;
+  if(FX.isNew){
+    const r={id:FX.id,name,amount,day:FX.day,from:CUR_M,skip:[]};
+    /* already recorded this month by hand under the same name: adopt it instead of adding a second one */
+    const mine=data.items.find(i=>!i.fx&&i.cat==='sub'&&i.date.slice(0,7)===CUR_M&&norm(i.memo)===norm(name));
+    if(mine)Object.assign(mine,{fx:r.id,fxm:CUR_M});
+    data.fixed.push(r);
+    const added=materializeFixed();
+    msg=added?`등록했어요 · 이번 달 ${won(amount)}원도 기록했어요`:mine?'등록했어요 · 이번 달 기록과 연결했어요':`등록했어요 · ${FX.day}일에 기록돼요`;
+  }else{
+    const r=data.fixed.find(x=>x.id===FX.id);if(!r)return;
+    Object.assign(r,{name,amount,day:FX.day}); materializeFixed(); msg='고정비를 바꿨어요';
+  }
+  persist(); vy=today.getFullYear(); vm=today.getMonth(); render(); openGroup('sub'); toast(msg);
+};
+$('#fxDel').onclick=()=>{
+  const b=$('#fxDel');
+  if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='정말 삭제';fxArmT=setTimeout(fxDisarm,2500);return}
+  const k=data.fixed.findIndex(x=>x.id===FX.id);if(k<0)return;
+  const [r]=data.fixed.splice(k,1); persist(); render(); openGroup('sub');
+  toast(`'${r.name}' 자동 기록을 멈췄어요 · 지난 기록은 그대로예요`,()=>{data.fixed.splice(k,0,r);persist();render();if(openEl===group)renderGroup()});
+};
 
 /* theme */
 function getTheme(){try{const t=localStorage.getItem(THEME_KEY);return t==='light'||t==='dark'?t:'system'}catch(e){return 'system'}}
@@ -1081,8 +1223,11 @@ function parseBackup(obj){
     Object.entries(obj.refunds||{}).forEach(([k,v])=>{if(/^\d{4}-\d{2}$/.test(k)&&Number(v)>0)refunds[k]=Math.round(Number(v))});
     return {refunds,items:obj.items
       .filter(i=>i&&i.id!=null&&Number(i.amount)>0&&okDate(i.date))
-      .map(i=>({id:String(i.id),amount:Math.round(Number(i.amount)),cat:known.has(String(i.cat))?String(i.cat):mapCat(i.cat),memo:String(i.memo||'').slice(0,60),date:i.date,ts:Number(i.ts)||Date.now(),...(i.commute==='in'||i.commute==='out'?{commute:i.commute}:{})})),
-      budget:Number(obj.budget)>0?Math.round(Number(obj.budget)):0,kpass:KP_KEYS.includes(obj.kpass)?obj.kpass:null,cats};
+      .map(i=>({id:String(i.id),amount:Math.round(Number(i.amount)),cat:known.has(String(i.cat))?String(i.cat):mapCat(i.cat),memo:String(i.memo||'').slice(0,60),date:i.date,ts:Number(i.ts)||Date.now(),...(i.commute==='in'||i.commute==='out'?{commute:i.commute}:{}),...(i.fx&&/^\d{4}-\d{2}$/.test(i.fxm)?{fx:String(i.fx),fxm:i.fxm}:{})})),
+      budget:Number(obj.budget)>0?Math.round(Number(obj.budget)):0,kpass:KP_KEYS.includes(obj.kpass)?obj.kpass:null,cats,
+      fixed:Array.isArray(obj.fixed)?obj.fixed.filter(r=>r&&r.id&&r.name&&Number(r.amount)>0&&r.day>=1&&r.day<=31&&/^\d{4}-\d{2}$/.test(r.from))
+        .map(r=>({id:String(r.id),name:String(r.name).slice(0,30),amount:Math.round(Number(r.amount)),day:Math.round(r.day),from:r.from,
+          skip:Array.isArray(r.skip)?r.skip.filter(k=>/^\d{4}-\d{2}$/.test(k)):[],...(r.over&&typeof r.over==='object'?{over:r.over}:{})})):[]};
   }
   return null;
 }
@@ -1096,12 +1241,13 @@ $('#importFile').addEventListener('change',async e=>{
   let added=0, skipped=0;
   b.items.forEach(i=>{if(have.has(i.id))skipped++;else{data.items.push(i);have.add(i.id);added++}});
   Object.assign(data.refunds,b.refunds);
+  if(b.fixed)b.fixed.forEach(r=>{if(!data.fixed.some(x=>x.id===r.id))data.fixed.push(r)});
   if(b.cats){const add=b.cats.filter(c=>!CAT[c.id]&&b.items.some(i=>i.cat===c.id));if(add.length){CATS.push(...add);saveCats()}}
   persist(); hideSheet(); statSel=null; render();
   toast(skipped?`${added}건 가져옴, 중복 ${skipped}건 제외`:`${added}건을 가져왔어요`);
 });
 $('#exportBtn').onclick=async()=>{
-  const payload={format:'expense-backup',version:1,exportedAt:new Date().toISOString(),items:data.items.filter(i=>!i.ex),refunds:data.refunds,budget:data.budget||0,kpass:data.kpass,...(data.cats?{cats:data.cats}:{})};
+  const payload={format:'expense-backup',version:1,exportedAt:new Date().toISOString(),items:data.items.filter(i=>!i.ex),refunds:data.refunds,budget:data.budget||0,kpass:data.kpass,fixed:data.fixed,...(data.cats?{cats:data.cats}:{})};
   const name=`expense-backup-${TODAY}.json`;
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
   try{
@@ -1117,8 +1263,8 @@ function disarmClear(){clearTimeout(clearT);$('#clearAll').classList.remove('arm
 $('#clearAll').onclick=()=>{
   const b=$('#clearAll');
   if(!b.classList.contains('armed')){b.classList.add('armed');$('#clearAllSub').textContent='한 번 더 누르면 모두 지워져요';clearT=setTimeout(disarmClear,3000);return}
-  const prev={items:data.items,refunds:data.refunds};
-  data={items:[],refunds:{},v:2}; persist(); hideSheet(); render();
+  const prev=data;
+  data={items:[],refunds:{},v:2,fixed:[]}; persist(); hideSheet(); render();
   toast('모든 기록을 지웠어요',()=>{data=prev;persist();render()});
 };
 
@@ -1134,9 +1280,9 @@ undoBtn.onclick=()=>{if(undoFn){undoFn();undoFn=null}toastEl.classList.remove('s
 
 /* auto backup (shared/cloud.js) */
 if(window.Cloud)Cloud.init({file:'expense.json',
-  getData:()=>({format:'expense-backup',version:1,exportedAt:new Date().toISOString(),items:data.items.filter(i=>!i.ex),refunds:data.refunds,budget:data.budget||0,kpass:data.kpass,...(data.cats?{cats:data.cats}:{})}),
-  hasLocalData:()=>data.items.some(i=>!i.ex),
-  applyData:obj=>{const b=parseBackup(obj);if(!b)throw new Error('format');data={items:b.items,refunds:b.refunds,v:2,kpass:b.kpass||data.kpass||'general',...(b.budget?{budget:b.budget}:{}),...(b.cats?{cats:b.cats}:data.cats?{cats:data.cats}:{})};applyCats();data.items.forEach(i=>{if(!CAT[i.cat])i.cat='etc'});renderCatBtns();persist();statSel=null;render();renderSettings()},
+  getData:()=>({format:'expense-backup',version:1,exportedAt:new Date().toISOString(),items:data.items.filter(i=>!i.ex),refunds:data.refunds,budget:data.budget||0,kpass:data.kpass,fixed:data.fixed,...(data.cats?{cats:data.cats}:{})}),
+  hasLocalData:()=>data.items.some(i=>!i.ex)||data.fixed.length>0,
+  applyData:obj=>{const b=parseBackup(obj);if(!b)throw new Error('format');data={items:b.items,refunds:b.refunds,v:2,fixed:b.fixed||[],kpass:b.kpass||data.kpass||'general',...(b.budget?{budget:b.budget}:{}),...(b.cats?{cats:b.cats}:data.cats?{cats:data.cats}:{})};applyCats();data.items.forEach(i=>{if(!CAT[i.cat])i.cat='etc'});materializeFixed();renderCatBtns();persist();statSel=null;render();renderSettings()},
   toast:m=>toast(m),onState:()=>setFoot(),
   vars:{'--cl-bg':'var(--fill)','--cl-bg2':'var(--fill-2)','--cl-on':'var(--bg)','--cl-ok':'var(--good)','--cl-warn':'var(--bad)'}});
 
