@@ -43,7 +43,11 @@ const ok = (cond, what) => { if (cond) console.log('  ok  ' + what); else { fail
 
   console.log('expense');
   await tap('#addBtn');
+  const box = async s => (await p.locator(s).boundingBox()).height;
+  const blankH = await box('#amount');
+  ok(blankH < 70 && await box('#memo') >= 40, `entry sheet layout (amount ${blankH}px, memo ${await box('#memo')}px)`);
   await keys(12000);
+  ok(await box('#amount') === blankH, 'amount row keeps its height once typed');
   ok((await text('#saveBtn')) === '카테고리를 고르세요', 'save asks for a category');
   await p.fill('#memo', '점');
   ok(await p.locator('#memoSugs .sug').count() === 1, 'suggestion for 점');

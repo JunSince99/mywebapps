@@ -41,7 +41,7 @@ function renderSheet(){
   $('#phText').textContent=fx?'이번 달 금액':bud?'한 달 예산':mode==='refund'?'환급받은 금액':'얼마 썼나요?';
   $('#dLabel').textContent=dateLabel(S.date);
   $('#dNext').disabled=S.date>=TODAY;
-  amountEl.classList.toggle('empty',!S.amt);
+  amountEl.classList.toggle('blank',!S.amt);
   amountEl.classList.toggle('long',S.amt.length>7);
   $('#amtNum').textContent=S.amt?won(S.amt):'0';
   $('#cats').querySelectorAll('.cat').forEach(b=>{const on=b.dataset.cat===S.cat;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});

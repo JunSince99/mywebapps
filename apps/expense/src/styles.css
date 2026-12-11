@@ -193,6 +193,8 @@ button.tile:active{transform:scale(.97)}
   padding:0 var(--gr) calc(14px + env(safe-area-inset-bottom,0px)) var(--gl);
   border-radius:22px 22px 0 0;background:var(--sheet);outline:none;
   transform:translateY(105%);visibility:hidden;transition:transform .34s var(--ease),visibility 0s .34s}
+/* never squeeze a row (the 내용 field and its suggestions used to shrink to nothing): scroll instead */
+.sheet>*{flex-shrink:0}
 .sheet.open{transform:none;visibility:visible;transition:transform .34s var(--ease),visibility 0s}
 .sheet.dragging{transition:none}
 .sheet-top{touch-action:none;cursor:grab;padding-top:8px}
@@ -235,7 +237,7 @@ button.g-row:active{opacity:.6}
 .amount.long{font-size:30px}
 .amount .ph{display:inline-flex;align-items:center;font-size:28px;font-weight:600;color:var(--ink-3)}
 .amount .val{display:inline-flex;align-items:center}
-.amount.empty .val,.amount:not(.empty) .ph{display:none}
+.amount.blank .val,.amount:not(.blank) .ph{display:none}
 .amount .won{margin-left:3px;font-size:.72em;font-weight:600}
 .caret{display:inline-block;width:2px;height:.85em;margin:0 3px 0 2px;background:var(--ink);animation:blink 1s steps(1) infinite}
 .amount.shake{animation:shake .28s}
