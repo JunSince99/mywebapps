@@ -33,3 +33,9 @@ Markup in `src/app.html`, styles in `src/styles.css`, code split into `src/js/NN
 into one script by `build.mjs`). Read `src/js/README.md` before adding features: data code (00–07) has no DOM,
 every change goes through `commit()`, sheets return with `goBack(to)`.
 Tests: `node build.mjs && node tools/test-domain.cjs && node tools/smoke.cjs` (from apps/expense).
+
+## apps/ride (등원 맞이)
+
+Handles real people's names from a care center: the repo and the site are public, so never commit names, phone numbers,
+addresses or the 송영표 captures (tests draw a table with made-up names). See `apps/ride/README.md`.
+Test: `node build.mjs && node tools/test.cjs` (from apps/ride).

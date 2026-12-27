@@ -1,0 +1,112 @@
+/* Everything saved, only on this phone. No DOM here.
+
+   data = {v:1,
+     sheet: {date, at, weekday:[trip], sat:[trip]} | null     the current 송영표
+     people:{name:{chair:bool, memo}}                         kept by name, so a new 송영표 keeps them
+     fixes: {readAs:name}                                     names corrected once, corrected by itself next time
+     day:   {date, absent:[name], done:[tripId]}}             today only, cleared the next day
+   trip = {id, car, driver, own, people:[{name, time, days}]}   days '' = every day the table is for */
+const KEY='ride.v1';
+const emptyData=()=>({v:1,sheet:null,people:{},fixes:{},day:{date:'',absent:[],done:[]}});
+let data=emptyData();
+
+function loadData(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.people)data={...emptyData(),...d}}catch(e){}newDay()}
+/* false when the phone refused to save */
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){return false}}
+function newDay(){const t=ymd(new Date());if(data.day.date===t)return false;data.day={date:t,absent:[],done:[]};return true}
+
+const personOf=name=>data.people[name]||{};
+const setPerson=(name,p)=>{data.people[name]={...personOf(name),...p}};
+const hasChair=name=>!!personOf(name).chair;
+const toggleIn=(list,v)=>{const i=list.indexOf(v);if(i<0)list.push(v);else list.splice(i,1)};
+
+const tableOf=dow=>dow===6?'sat':'weekday';
+const todayDow=()=>new Date().getDay();
+const allTrips=()=>data.sheet?[...data.sheet.weekday,...data.sheet.sat]:[];
+const allNames=()=>[...new Set(allTrips().flatMap(t=>t.people.map(p=>p.name)))].sort((a,b)=>a.localeCompare(b,'ko'));
+
+/* the trips of a weekday, ready to show: here = coming, absent = marked 오늘 안 와요, off = not their weekday */
+function tripsFor(dow){
+  if(!data.sheet)return [];
+  const isToday=dow===todayDow(), day=isToday?data.day:{absent:[],done:[]};
+  return data.sheet[tableOf(dow)].map(t=>{
+    const due=t.people.filter(p=>!p.days||p.days.includes(DOW[dow])), here=due.filter(p=>!day.absent.includes(p.name));
+    const last=Math.max(0,...here.map(p=>mins(p.time)).filter(m=>m<1e4));
+    return {...t,here,absent:due.filter(p=>day.absent.includes(p.name)),off:t.people.filter(p=>!due.includes(p)),
+      chairs:here.filter(p=>hasChair(p.name)).length,last,lastTime:last?`${last/60|0}:${p2(last%60)}`:'',done:day.done.includes(t.id)};
+  }).filter(t=>t.people.length&&(t.here.length||t.absent.length)).sort((a,b)=>a.done-b.done||a.own-b.own||a.last-b.last);
+}
+
+/* ---------- a newly read 송영표 ---------- */
+const cleanTrips=(trips,kind)=>{
+  const used={};
+  return trips.map(t=>{
+    const base=`${kind}:${t.car}`;used[base]=(used[base]||0)+1;
+    return {id:used[base]>1?`${base}#${used[base]}`:base,car:String(t.car),driver:String(t.driver||''),own:!!t.own,
+      people:t.people.filter(p=>p.name).map(p=>({name:String(p.name),time:String(p.time||''),days:String(p.days||'')}))};
+  });
+};
+/* put it in use. A picture with only one of the tables replaces just that one. */
+function applyFixes(read){
+  [...read.weekday,...read.sat].forEach(t=>t.people.forEach(p=>{const f=data.fixes[p.name];if(f&&!data.people[p.name]){p.name=f;p.check=!p.time}}));
+  read.chairs=read.chairs.map(n=>data.fixes[n]||n);
+}
+function applySheet(read){
+  const old=data.sheet||{weekday:[],sat:[]};
+  data.sheet={date:read.date||'',at:Date.now(),
+    weekday:read.weekday.length?cleanTrips(read.weekday,'weekday'):old.weekday,sat:read.sat.length?cleanTrips(read.sat,'sat'):old.sat};
+  read.chairs.forEach(n=>{if(personOf(n).chair===undefined)setPerson(n,{chair:true})});
+}
+/* what changes for one table: who is new, gone, in another car, or at another time */
+function diffTable(before,after){
+  const map=ts=>{const m=new Map();ts.forEach(t=>t.people.forEach(p=>{if(p.name)m.set(p.name,{car:t.car,time:p.time,days:p.days})}));return m};
+  const a=map(before),b=map(after),out=[];
+  b.forEach((v,name)=>{const o=a.get(name);
+    if(!o)out.push({name,kind:'new',text:`${v.car} ${v.time}`});
+    else if(o.car!==v.car)out.push({name,kind:'car',text:`${o.car} → ${v.car}`});
+    else if(o.days!==v.days)out.push({name,kind:'days',text:`${o.days||'매일'} → ${v.days||'매일'}`});
+    else if(o.time!==v.time)out.push({name,kind:'time',text:`${o.time} → ${v.time}`})});
+  a.forEach((o,name)=>{if(!b.has(name))out.push({name,kind:'gone',text:o.car})});
+  const order=['new','gone','car','days','time'];
+  return out.sort((x,y)=>order.indexOf(x.kind)-order.indexOf(y.kind));
+}
+/* names worth a look: read differently each time, or one stroke away from a name that is known
+   (on this phone, or used more often in this 송영표). → [{name, like, people:[…]}] */
+function nameDoubts(read){
+  const trips=[...read.weekday,...read.sat],by=new Map(),known=new Set([...Object.keys(data.people),...allNames()]);
+  trips.forEach(t=>t.people.forEach(p=>{if(!by.has(p.name))by.set(p.name,[]);by.get(p.name).push(p)}));
+  const names=[...by.keys()],out=[];
+  /* two names in the same table are two people, however alike */
+  const together=(a,b)=>['weekday','sat'].some(k=>{const n=new Set(read[k].flatMap(t=>t.people.map(p=>p.name)));return n.has(a)&&n.has(b)});
+  by.forEach((people,name)=>{
+    if(name&&known.has(name))return people.some(p=>p.check&&!p.time)&&out.push({name,like:'',people});
+    const like=name&&([...known].find(k=>similar(k,name)&&!together(k,name))||names.find(k=>similar(k,name)&&!together(k,name)&&(by.get(k).length>people.length||(by.get(k).length===people.length&&names.indexOf(k)<names.indexOf(name)))));
+    if(!name||like||people.some(p=>p.check))out.push({name,like:like||'',people});
+  });
+  return out;
+}
+
+/* ---------- edits by hand ---------- */
+const findTrip=id=>allTrips().find(t=>t.id===id);
+function editPerson(tripId,name,next){
+  const from=findTrip(tripId),p=from&&from.people.find(x=>x.name===name),to=findTrip(next.trip)||from;
+  const row={name:next.name,time:next.time,days:next.days};
+  if(p){
+    if(next.name!==name&&!data.people[next.name]&&data.people[name]){data.people[next.name]=data.people[name];delete data.people[name]}
+    if(to===from){Object.assign(p,row);from.people.sort((a,b)=>mins(a.time)-mins(b.time));return}
+    from.people.splice(from.people.indexOf(p),1);
+  }
+  to.people.push(row);to.people.sort((a,b)=>mins(a.time)-mins(b.time));
+}
+function removePerson(tripId,name){const t=findTrip(tripId);if(t)t.people=t.people.filter(p=>p.name!==name)}
+
+/* ---------- backup file ---------- */
+const backupOf=()=>({format:'ride-backup',version:1,exportedAt:new Date().toISOString(),sheet:data.sheet,people:data.people,fixes:data.fixes});
+function restoreBackup(o){
+  if(!o||o.format!=='ride-backup'||!o.people||typeof o.people!=='object')return false;
+  const people={};Object.entries(o.people).forEach(([n,p])=>{if(p)people[n]={...(p.chair===undefined?{}:{chair:!!p.chair}),...(p.memo?{memo:String(p.memo)}:{})}});
+  const fixes={};Object.entries(o.fixes||{}).forEach(([a,b])=>{fixes[a]=String(b)});
+  const s=o.sheet,ok=s&&Array.isArray(s.weekday)&&Array.isArray(s.sat)&&[...s.weekday,...s.sat].every(t=>t&&Array.isArray(t.people));
+  data={...data,people,fixes,sheet:ok?{date:md(s.date)?s.date:'',at:Number(s.at)||Date.now(),weekday:cleanTrips(s.weekday,'weekday'),sat:cleanTrips(s.sat,'sat')}:null};
+  return true;
+}
