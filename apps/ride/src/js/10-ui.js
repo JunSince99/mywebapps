@@ -4,7 +4,7 @@ const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 
 /* after changing data: save and redraw what is on screen */
 function commit(){if(!persist())toast('폰 저장 공간이 부족해서 저장하지 못했어요');render()}
-function render(){renderHome();if(car)renderCar();if(!$('#chairs').hidden)renderChairs()}
+function render(){renderHome();if(car)renderCar();if(!$('#chairs').hidden)renderChairs();if(!$('#absent').hidden)renderAbsent()}
 
 let openEl=null;
 function showSheet(el){if(openEl)openEl.classList.remove('open');openEl=el;el.classList.add('open');$('#scrim').classList.add('open');document.body.classList.add('lock');el.scrollTop=0}

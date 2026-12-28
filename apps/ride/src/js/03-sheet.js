@@ -1,6 +1,6 @@
 /* Reads the 송영시간표: from the grid (02-grid) to
      {date, weekday:[trip], sat:[trip], chairs:[name]}
-     trip = {car, driver, own (보호자 송영), people:[{name, time, days, check, ink, timeInk}]}
+     trip = {car, driver, people:[{name, time, days, check, ink, timeInk}]}
      check = the readings differed, a person should look; ink = picture of the cell to show then
    Letters come from `ocr(raster, {lang,psm,chars})`, given by the caller (Tesseract in the app and in the tests).
    Only 등원 (morning) tables are read; 하원, phone numbers and addresses are never looked at. */
@@ -98,7 +98,10 @@ async function parseSheet(img,ocr,{known=new Set(),onProgress=()=>{}}={}){
   /* people */
   const jobs=[], add=(kind,ink)=>{const j={kind,ink};jobs.push(j);return j};
   const hs=tables.flatMap(s=>s.blocks.flatMap(b=>b.rows.map(r=>r[1].ink.h))).sort((a,b)=>a-b), nameH=hs[hs.length>>1]||1;
-  tables.forEach(s=>{s.trips=s.blocks.filter(b=>b.rows.length).map(b=>({head:add('head',b.head.ink),
+  /* 보호자 송영: the family brings them up to the center, so they are left out before anything else is read */
+  const heads=new Map(tables.flatMap(s=>s.blocks).filter(b=>b.rows.length).map(b=>[b,{kind:'head',ink:b.head.ink}]));
+  await readCells([...heads.values()],ocr);
+  tables.forEach(s=>{s.trips=s.blocks.filter(b=>heads.has(b)&&!/보호자|송영/.test(heads.get(b).text)).map(b=>({head:heads.get(b),
     rows:b.rows.map(r=>({name:add('name',r[1].ink),time:add('time',r[2].ink),
       days:r[0].ink&&r[0].ink.h>nameH*.8?add('days',r[0].ink):null}))}))});
   /* 특이사항: only which names have 휠체어 written next to them */
@@ -111,7 +114,7 @@ async function parseSheet(img,ocr,{known=new Set(),onProgress=()=>{}}={}){
   });
   let done=0;
   await readCells(jobs,ocr,{known,onStep:n=>{done+=n;onProgress(done/jobs.length)}});
-  const out=kind=>tables.filter(s=>s.kind===kind).flatMap(s=>s.trips).map(t=>({...splitHead(t.head.text),own:/보호자/.test(t.head.text),check:!t.head.sure,
+  const out=kind=>tables.filter(s=>s.kind===kind).flatMap(s=>s.trips).map(t=>({...splitHead(t.head.text),check:!t.head.sure,
     people:t.rows.map(r=>({name:r.name.text,time:r.time.text,days:r.days?r.days.text:'',
       check:!r.name.sure||!r.time.sure||!!(r.days&&!r.days.sure),ink:r.name.ink,timeInk:r.time.ink}))}));
   return {date:(dateCells.find(j=>j.text)||{text:''}).text,weekday:out('weekday'),sat:out('sat'),

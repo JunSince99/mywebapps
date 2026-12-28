@@ -38,6 +38,9 @@ h1,h2,h3,p{margin:0}svg{display:block;width:1em;height:1em;flex:none}
 .sum span{display:block;color:var(--ink2);font-size:14px}
 .sum b{font-size:34px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .blue{color:var(--blue)}
+.abs{display:flex;align-items:center;gap:8px;width:100%;height:52px;padding:0 16px;margin-bottom:8px;border-radius:16px;border:1.5px solid var(--fill2);font-size:17px;font-weight:600}
+.abs em{margin-left:auto;font-style:normal;color:var(--ink2);font-size:15px}
+.abs:active{background:var(--fill)}
 .cars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .car{display:flex;flex-direction:column;padding:12px 14px;border-radius:18px;background:var(--fill);min-width:0}
 .car:active{background:var(--fill2)}
@@ -45,6 +48,7 @@ h1,h2,h3,p{margin:0}svg{display:block;width:1em;height:1em;flex:none}
 .car-sub{color:var(--ink2);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .car-foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:10px}
 .car-n{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.car-n small{margin-right:6px;color:var(--red);font-size:14px;font-weight:600}
 .cb{display:flex;align-items:center;gap:4px;padding:4px 11px 4px 8px;border-radius:12px;background:var(--blue);color:var(--on);font-size:22px}
 .cb b{font-variant-numeric:tabular-nums}
 .cb.none{background:none;color:var(--ink3);padding-left:0}
@@ -69,7 +73,10 @@ h1,h2,h3,p{margin:0}svg{display:block;width:1em;height:1em;flex:none}
 .big{display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:18px;background:var(--fill);font-size:17px;font-weight:600}
 .big svg{font-size:30px}.big b{margin-left:auto;font-size:46px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
 .big.hot{background:var(--blue);color:var(--on)}
-.pr{display:flex;align-items:center;width:100%;min-height:47px;padding:4px 12px;gap:10px;border-bottom:1px solid var(--line)}
+.pr{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.pr-go{flex:1;min-width:0;display:flex;align-items:center;min-height:48px;padding:3px 8px 3px 12px;gap:10px}
+.pr-out{flex:none;height:38px;padding:0 13px;margin-right:6px;border-radius:12px;background:var(--fill);color:var(--ink2);font-size:15px;font-weight:600}
+.pr.chair .pr-out{background:var(--bg)}
 .pr-ic{width:26px;font-size:26px;color:var(--blue)}
 .pr-main{flex:1;min-width:0}.pr-main b{font-size:23px;line-height:1.25;font-weight:700;letter-spacing:-.01em}
 .pr-main small{display:block;color:var(--ink2);font-size:15px}
@@ -82,7 +89,9 @@ h1,h2,h3,p{margin:0}svg{display:block;width:1em;height:1em;flex:none}
 .names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px}
 .names button{display:flex;align-items:center;justify-content:center;gap:4px;height:52px;border-radius:14px;background:var(--fill);font-size:17px;font-weight:600;white-space:nowrap}
 .names svg{display:none;font-size:20px}
+.names.out button{flex-direction:column;gap:0;height:58px;line-height:1.25}.names.out small{color:var(--ink2);font-size:12px;font-weight:500}
 .names [aria-pressed=true]{background:var(--blue);color:var(--on)}.names [aria-pressed=true] svg{display:block}
+.names.out [aria-pressed=true]{background:var(--red);color:var(--on)}.names.out [aria-pressed=true] small{color:inherit}.names.out [aria-pressed=true] b{text-decoration:line-through}
 
 /* import */
 #im-pick{display:grid;gap:10px;padding-top:8px}#im-pick .sub{margin-top:6px}

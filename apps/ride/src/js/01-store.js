@@ -4,16 +4,22 @@
      sheet: {date, at, weekday:[trip], sat:[trip]} | null     the current 송영표
      people:{name:{chair:bool, memo}}                         kept by name, so a new 송영표 keeps them
      fixes: {readAs:name}                                     names corrected once, corrected by itself next time
-     day:   {date, absent:[name], done:[tripId]}}             today only, cleared the next day
-   trip = {id, car, driver, own, people:[{name, time, days}]}   days '' = every day the table is for */
+     absent:{'YYYY-MM-DD':[name]}                             결석, per date; past dates are dropped
+     day:   {date, done:[tripId]}}                            today only, cleared the next day
+   trip = {id, car, driver, people:[{name, time, days}]}   days '' = every day the table is for */
 const KEY='ride.v1';
-const emptyData=()=>({v:1,sheet:null,people:{},fixes:{},day:{date:'',absent:[],done:[]}});
+const emptyData=()=>({v:1,sheet:null,people:{},fixes:{},absent:{},day:{date:'',done:[]}});
 let data=emptyData();
 
-function loadData(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.people)data={...emptyData(),...d}}catch(e){}newDay()}
+function loadData(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.people)data={...emptyData(),...d}}catch(e){}
+  /* first version: 결석 for today only, and 보호자 송영 kept as a car */
+  if(data.day.absent){if(data.day.absent.length)data.absent[data.day.date]=data.day.absent;delete data.day.absent}
+  if(data.sheet)['weekday','sat'].forEach(k=>{data.sheet[k]=data.sheet[k].filter(t=>!t.own)});
+  newDay();
+}
 /* false when the phone refused to save */
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){return false}}
-function newDay(){const t=ymd(new Date());if(data.day.date===t)return false;data.day={date:t,absent:[],done:[]};return true}
+function newDay(){const t=ymd(new Date());if(data.day.date===t)return false;data.day={date:t,done:[]};Object.keys(data.absent).forEach(d=>{if(d<t)delete data.absent[d]});return true}
 
 const personOf=name=>data.people[name]||{};
 const setPerson=(name,p)=>{data.people[name]={...personOf(name),...p}};
@@ -22,27 +28,31 @@ const toggleIn=(list,v)=>{const i=list.indexOf(v);if(i<0)list.push(v);else list.
 
 const tableOf=dow=>dow===6?'sat':'weekday';
 const todayDow=()=>new Date().getDay();
+/* the coming date of a weekday, today included */
+const dateOf=dow=>{const d=new Date();d.setDate(d.getDate()+(dow-d.getDay()+7)%7);return ymd(d)};
+const absentOn=date=>data.absent[date]||[];
+function toggleAbsent(date,name){const l=data.absent[date]=[...absentOn(date)];toggleIn(l,name);if(!l.length)delete data.absent[date];return l.includes(name)}
 const allTrips=()=>data.sheet?[...data.sheet.weekday,...data.sheet.sat]:[];
 const allNames=()=>[...new Set(allTrips().flatMap(t=>t.people.map(p=>p.name)))].sort((a,b)=>a.localeCompare(b,'ko'));
 
 /* the trips of a weekday, ready to show: here = coming, absent = marked 오늘 안 와요, off = not their weekday */
 function tripsFor(dow){
   if(!data.sheet)return [];
-  const isToday=dow===todayDow(), day=isToday?data.day:{absent:[],done:[]};
+  const absent=absentOn(dateOf(dow)), done=dow===todayDow()?data.day.done:[];
   return data.sheet[tableOf(dow)].map(t=>{
-    const due=t.people.filter(p=>!p.days||p.days.includes(DOW[dow])), here=due.filter(p=>!day.absent.includes(p.name));
+    const due=t.people.filter(p=>!p.days||p.days.includes(DOW[dow])), here=due.filter(p=>!absent.includes(p.name));
     const last=Math.max(0,...here.map(p=>mins(p.time)).filter(m=>m<1e4));
-    return {...t,here,absent:due.filter(p=>day.absent.includes(p.name)),off:t.people.filter(p=>!due.includes(p)),
-      chairs:here.filter(p=>hasChair(p.name)).length,last,lastTime:last?`${last/60|0}:${p2(last%60)}`:'',done:day.done.includes(t.id)};
-  }).filter(t=>t.people.length&&(t.here.length||t.absent.length)).sort((a,b)=>a.done-b.done||a.own-b.own||a.last-b.last);
+    return {...t,here,absent:due.filter(p=>absent.includes(p.name)),off:t.people.filter(p=>!due.includes(p)),
+      chairs:here.filter(p=>hasChair(p.name)).length,last,lastTime:last?`${last/60|0}:${p2(last%60)}`:'',done:done.includes(t.id)};
+  }).filter(t=>t.people.length&&(t.here.length||t.absent.length)).sort((a,b)=>a.done-b.done||!a.here.length-!b.here.length||a.last-b.last);
 }
 
 /* ---------- a newly read 송영표 ---------- */
 const cleanTrips=(trips,kind)=>{
   const used={};
-  return trips.map(t=>{
+  return trips.filter(t=>!t.own).map(t=>{
     const base=`${kind}:${t.car}`;used[base]=(used[base]||0)+1;
-    return {id:used[base]>1?`${base}#${used[base]}`:base,car:String(t.car),driver:String(t.driver||''),own:!!t.own,
+    return {id:used[base]>1?`${base}#${used[base]}`:base,car:String(t.car),driver:String(t.driver||''),
       people:t.people.filter(p=>p.name).map(p=>({name:String(p.name),time:String(p.time||''),days:String(p.days||'')}))};
   });
 };
@@ -93,6 +103,7 @@ function editPerson(tripId,name,next){
   const row={name:next.name,time:next.time,days:next.days};
   if(p){
     if(next.name!==name&&!data.people[next.name]&&data.people[name]){data.people[next.name]=data.people[name];delete data.people[name]}
+    if(next.name!==name)Object.keys(data.absent).forEach(d=>{data.absent[d]=data.absent[d].map(n=>n===name?next.name:n)});
     if(to===from){Object.assign(p,row);from.people.sort((a,b)=>mins(a.time)-mins(b.time));return}
     from.people.splice(from.people.indexOf(p),1);
   }

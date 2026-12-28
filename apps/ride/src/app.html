@@ -6,6 +6,7 @@
 <nav class="days" id="days" aria-label="요일" hidden></nav>
 <main id="main" hidden>
   <div class="sum" id="sum"></div>
+  <button class="abs" id="absentBtn"></button>
   <div class="cars" id="cars"></div>
   <p class="foot" id="foot"></p>
 </main>
@@ -24,6 +25,12 @@
     <div id="carList"></div>
   </div>
   <div class="page-foot"><button class="btn" id="carDone">도착 완료</button></div>
+</section>
+
+<section class="page" id="absent" hidden>
+  <div class="page-top"><button class="ic" id="absentBack" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b id="absentN"></b></div>
+  <div class="page-body"><p class="sub">안 오시는 분을 누르세요. 휠체어 수와 인원에서 바로 빠져요.</p><div class="names out" id="absentList"></div></div>
+  <div class="page-foot"><button class="btn" id="absentOk">다 했어요</button></div>
 </section>
 
 <section class="page" id="chairs" hidden>
@@ -55,7 +62,7 @@
 <div class="sheet" id="person" role="dialog" aria-modal="true" aria-labelledby="pTitle">
   <h2 id="pTitle"></h2>
   <button class="tg blue" id="pChair" aria-pressed="false"><span>휠체어 필요</span><i></i></button>
-  <button class="tg" id="pAbsent" aria-pressed="false"><span>오늘 안 와요</span><i></i></button>
+  <button class="tg" id="pAbsent" aria-pressed="false"><span id="pAbsentT"></span><i></i></button>
   <label class="fld"><span>메모</span><input id="pMemo" maxlength="60" placeholder="예: 보행기, 왼쪽 부축" autocomplete="off"></label>
   <details id="pMore"><summary>이름, 차, 시간 고치기</summary>
     <label class="fld"><span>이름</span><input id="pName" maxlength="10" autocomplete="off"></label>
