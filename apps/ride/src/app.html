@@ -1,5 +1,6 @@
 <header class="top">
-  <h1>등원 맞이</h1>
+  <h1 id="appName">등원 맞이</h1>
+  <div class="legs" id="legs" role="group" aria-label="등원 하원" hidden><button data-leg="in">등원</button><button data-leg="out">하원</button></div>
   <button class="btn-s" id="updateBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>표 업데이트</button>
   <button class="ic" id="menuBtn" aria-label="메뉴"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
 </header>
@@ -44,7 +45,7 @@
     <div id="im-pick">
       <label class="btn" for="imFile">사진 고르기</label><input type="file" id="imFile" class="vh" accept="image/*">
       <button class="btn alt" id="imPaste">복사한 사진 붙여넣기</button>
-      <p class="sub">엑셀 표 전체 캡처나, 평일(등원) 또는 토요일 등원 부분만 자른 캡처를 쓸 수 있어요. 휠체어 표시와 메모는 그대로 남아요.</p>
+      <p class="sub">엑셀 표 전체 캡처나, 필요한 표만 제목까지 자른 캡처를 쓸 수 있어요. 휠체어 표시와 메모는 그대로 남아요.</p>
     </div>
     <div id="im-busy" hidden><p class="busy" id="imStep"></p><div class="bar"><i id="imBar"></i></div><p class="sub">이 화면을 켜 둔 채로 잠깐 기다려 주세요</p></div>
     <div id="im-fail" hidden><p class="busy" id="imWhy"></p><button class="btn" id="imRetry">다시 고르기</button></div>

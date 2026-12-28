@@ -32,7 +32,9 @@ const table = moved => [
   [...person(1, '홍길동', '7:50'), ...person(1, '성춘향', '8:00'), ...person(1, '배비장', '8:10'), ...person(1, '황진이', '8:20')],
   [[12, '(토) 하원 송영시간표', '#6fa8dc']],
   [[3, '스타3(담당자)', P], [3, '스타4(담당자)', P], [3, '스타7(담당자)', P], [3, '스타8(담당자)', P]],
-  [...person(1, '홍길동', '15:50'), ...none, ...none, ...none]
+  [...person(1, '홍길동', '15:50'), ...none, ...none, ...none],
+  [[3, '단기보호', G], [3, '보호자송영', P], [3, '일요일 등하원', '#f6c6ac'], [3, '모닝(담당자)', P]],
+  [...none, ...person(1, '정도전', '19:00'), ...person('등원', '성춘향', '7:45'), ...person(1, '변학도', '17:10')]
 ];
 const html = rows => `<style>body{margin:0}table{border-collapse:collapse;table-layout:fixed;width:1933px;font:28px "Noto Sans CJK KR","Noto Sans KR",sans-serif}td{border:1px solid #000;height:43px;padding:0 6px;text-align:center;white-space:nowrap;overflow:hidden}</style><table>`
   + `<colgroup>${'<col>'.repeat(12)}</colgroup>` + rows.map(r => `<tr>${r.map(([s, t, c]) => `<td colspan="${s}"${c ? ` style="background:${c}"` : ''}>${t}</td>`).join('')}</tr>`).join('') + '</table>';
@@ -58,6 +60,7 @@ const html = rows => `<style>body{margin:0}table{border-collapse:collapse;table-
   let d = await saved();
   ok(people(d.sheet.weekday) === '스타1/김기사:홍길동7:35,장길산7:45,전우치8:15 카니발/이기사:임꺽정7:50,이몽룡7:55월수금 스타5/박기사:성춘향7:45,변학도7:55,배비장8:10 코나/최기사:심학규8:00,황진이8:05,신윤복8:20화목', 'weekday table: ' + people(d.sheet.weekday));
   ok(people(d.sheet.sat) === '스타2/:홍길동7:50 모닝/아반떼-1차/:성춘향8:00 승용차/:배비장8:10 카니발/이기사:황진이8:20', 'saturday table: ' + people(d.sheet.sat));
+  ok(people(d.sheet.weekdayOut) === '스타9/하원차:홍길동17:00 스타8/하원차:임꺽정17:10 스타7/하원차:성춘향17:20 스타6/하원차:심학규17:30' && people(d.sheet.satOut) === '스타3/:홍길동15:50 모닝/:변학도17:10', '하원 tables: ' + people(d.sheet.weekdayOut) + ' | ' + people(d.sheet.satOut));
   ok(d.sheet.date === '2026-12-09', 'date'); ok(d.people['장길산'].chair === true && !d.people['심학규'], '휠체어 taken from 특이사항');
   console.log('use');
   await p.click('#chairsList [data-name="황진이"]'); await p.click('#chairsBack');
@@ -76,6 +79,10 @@ const html = rows => `<style>body{margin:0}table{border-collapse:collapse;table-
   await p.click('.car:has-text("코나")');
   await p.click('#carDone');
   ok((await p.locator('.car').last().innerText()).includes('코나') && await p.locator('#carPage').isHidden(), 'arrived car goes last');
+  await p.click('[data-leg="out"]');
+  ok(await p.locator('.car').count() === 4 && await p.locator('#absentBtn').isHidden() && (await text('.car:has-text("스타7")')).includes('결석 1'), '하원 cars, 결석 carried over');
+  await p.click('.car:has-text("스타9")'); ok((await text('#carList')).includes('홍길동') && await p.locator('#carList button').count() === 0 && await p.locator('#carDone').isHidden(), '하원 car is a plain list');
+  await p.click('#carBack'); await p.click('[data-leg="in"]');
   await p.click('[data-dow="6"]'); ok(await p.locator('.car').count() === 4, 'saturday cars'); await p.click('[data-dow="3"]');
   await p.click('.car:has-text("스타5")'); await p.click('#carList [data-name="변학도"]'); await p.click('#pMore summary');
   await p.selectOption('#pTrip', { label: '카니발 (이기사)' }); await p.fill('#pMemo', '보행기'); await p.click('#pSave');
@@ -83,7 +90,7 @@ const html = rows => `<style>body{margin:0}table{border-collapse:collapse;table-
   console.log('new table');
   await read('#updateBtn', two);
   const diff = (await text('#imDiff')).replace(/\s+/g, ' ');
-  ok(diff.includes('배비장 스타5 → 카니발') && diff.includes('토요일 그대로예요') && await p.locator('#imDoubtBox').isHidden(), 'changes: ' + diff);
+  ok(diff.includes('배비장 스타5 → 카니발') && diff.includes('토요일 등원 그대로예요') && diff.includes('평일 하원 그대로예요') && await p.locator('#imDoubtBox').isHidden(), 'changes: ' + diff);
   await p.click('#imApply'); d = await saved();
   ok(d.sheet.date === '2026-12-16' && d.people['황진이'].chair && d.people['변학도'].memo === '보행기', 'wheelchair and memo kept');
   await p.click('#undoBtn'); ok((await saved()).sheet.date === '2026-12-09', 'undo');

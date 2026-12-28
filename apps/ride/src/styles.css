@@ -28,6 +28,9 @@ h1,h2,h3,p{margin:0}svg{display:block;width:1em;height:1em;flex:none}
 /* home */
 .top{display:flex;align-items:center;padding:8px 0}
 .top h1{flex:1;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.legs{margin-right:auto;display:flex;padding:3px;border-radius:15px;background:var(--fill)}
+.legs button{height:38px;padding:0 15px;border-radius:12px;font-size:17px;font-weight:700;color:var(--ink2)}
+.legs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .top .ic{margin-right:-10px}
 .days{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:16px}
 .days button{height:42px;border-radius:12px;text-align:center;font-size:17px;font-weight:600;color:var(--ink2);position:relative}
@@ -103,6 +106,7 @@ h1,h2,h3,p{margin:0}svg{display:block;width:1em;height:1em;flex:none}
 .doubt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;border-radius:14px;background:var(--fill);margin-bottom:6px}
 .doubt img{height:38px;max-width:130px;border-radius:8px;background:#fff}
 .doubt input{flex:1;min-width:110px;height:44px;padding:0 12px;border:1.5px solid var(--fill2);border-radius:10px;background:var(--bg);font-size:18px;font-weight:600}
+.doubt input[type=time]{min-width:0;flex:0 1 130px}
 .doubt button{width:100%;height:42px;border-radius:10px;background:var(--fill2);text-align:center;font-weight:600}
 .note{display:flex;gap:8px;margin-top:16px;padding:12px;border-radius:14px;background:var(--blue-bg);font-size:15px}.note svg{font-size:22px;color:var(--blue)}
 .df{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
