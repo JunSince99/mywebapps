@@ -6,7 +6,7 @@ const Reward = (() => {
 
   const css = document.createElement('style');
   css.textContent = `
-.rw{position:fixed;pointer-events:none;margin:0}
+.rw{position:absolute;pointer-events:none;margin:0}
 .rw-veil{inset:0;z-index:20;background:#120d08;opacity:0}
 .rw-glow{z-index:21;opacity:0;border-radius:50%;background:radial-gradient(closest-side,#fffdf6 0,#fffaea 46%,#ffecb9 62%,#fbd98a99 76%,#f7c66a33 89%,#f7c66a00 100%)}
 .rw-bloom{z-index:21;opacity:0}.rw-bloom img{position:absolute;max-width:none;filter:drop-shadow(0 3px 5px #0004)}
@@ -29,7 +29,7 @@ const Reward = (() => {
     g.globalAlpha = .35; g.lineWidth = 1.6; g.beginPath(); for (const d of [-13, 0, 13]) { g.moveTo(50, 90); g.quadraticCurveTo(50 + d, 62, 50 + d * 1.35, 38); } g.stroke();
     return c;
   });
-  function fit() { if (!cv) return; dpr = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  function fit() { if (!cv) return; dpr = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = document.body.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   function wake() {
     if (!sprites) sprites = makeSprites();
     if (!cv) { cv = document.createElement('canvas'); cv.className = 'rw rw-canvas'; cv.setAttribute('aria-hidden', 'true'); document.body.append(cv); cx = cv.getContext('2d'); fit(); addEventListener('resize', fit); }
@@ -88,7 +88,7 @@ const Reward = (() => {
   }
   function hit({ from, node = null, name = '', color = '#0b635d', span = .45 } = {}) {
     return new Promise(resolve => {
-      const vw = innerWidth, vh = innerHeight, side = Math.min(vw, vh), still = calm(), TOTAL = HOLD + OUT, els = [], timers = [];
+      const vw = innerWidth, vh = document.body.clientHeight, side = Math.min(vw, vh), still = calm(), TOTAL = HOLD + OUT, els = [], timers = [];
       if (!from) from = node ? node.getBoundingClientRect() : new DOMRect(vw / 2, vh / 2, 1, 1);
       const w = node && node.offsetWidth || from.width || 1, h = node && node.offsetHeight || from.height || 1, [sw, sh] = node ? seen(node, w, h) : [w, h];
       const k = side * span / Math.max(sw, sh, 1), k0 = Math.min(from.width / w, from.height / h) || 1, ph = node ? sh * k : side * .3;
@@ -160,7 +160,7 @@ const Reward = (() => {
     host.querySelectorAll('.gd').forEach(c => c.remove());
     const z = Math.min(devicePixelRatio || 1, 1.5), w = host.clientWidth, h = host.clientHeight; if (!w || !h) return stop;
     const mk = () => { const c = document.createElement('canvas'); c.className = 'gd'; c.setAttribute('aria-hidden', 'true'); c.width = w * z; c.height = h * z; const g = c.getContext('2d'); g.scale(z, z); return [c, g]; };
-    const s = clamp(Math.min(innerWidth, innerHeight) * size, 52, 170), [base, bg] = mk(); leaves(bg, w, h, s); host.prepend(base);
+    const s = clamp(Math.min(innerWidth, document.body.clientHeight) * size, 52, 170), [base, bg] = mk(); leaves(bg, w, h, s); host.prepend(base);
     ready.then(() => {
       if (dead && ms) return; const P = spots(w, h, s);
       if (!ms || calm()) { P.sort(() => Math.random() - .5).forEach(p => flower(bg, p)); return; }

@@ -3,7 +3,6 @@
 // 짝 찾기(1~3단계): a를 보여 주고 함께 쓰거나 함께 있는 b를 고른다.
 // avoid: b처럼 짝이 될 수도 있어 틀린 카드로 나오면 안 되는 사진, near: 헷갈리지만 틀린 것 3개
 const PAIRS = [
-  { a:'socks', b:'shoe', avoid:['gomusin','jipsin','pants','shirt','hanbok','coat','gloves','needle','thread','sewing','soap','washboard','sheep'], near:['hat','glasses','umbrella'], after:'양말을 신고 구두를 신어요.' },
   { a:'needle', b:'thread', avoid:['sewing','scissors','hanbok','shirt','pants','coat','socks','gloves','pillow','towel','hat','bag','nail','glasses','iron'], near:['key','comb','pencil'], after:'바늘에 실을 꿰어 바느질해요.' },
   { a:'padlock', b:'key', avoid:['house','bag','nail','hammer','bike'], near:['scissors','spoon','clock'], after:'열쇠로 자물쇠를 열어요.' },
   { a:'hammer', b:'nail', avoid:['needle','chair','house','board','jige','hoe','padlock','yut','mortar'], near:['key','scissors','pencil'], after:'망치로 못을 박아요.' },
@@ -26,7 +25,6 @@ const PAIRS = [
   { a:'frog', b:'rain', avoid:['umbrella','duck','turtle','butterfly','dragonfly','bee','sprout','wheat','moon','fish','chick','bucket','rabbit','elephant','cow','pig','horse','tiger','goat','dog','cat','rooster','magpie','bird','sheep','owl','crab','monkey'], near:['snowman','sun','maple'], after:'비가 오면 개구리가 개굴개굴 울어요.' },
   { a:'butterfly', b:'tulip', avoid:['sunflower','rose','blossom','sprout','bee','honey','dragonfly','bird','cat','cabbage','radish','house','rabbit','elephant','cow','pig','horse','tiger','goat','dog','turtle','frog','duck','rooster','chick','magpie','sheep','owl','crab','monkey'], near:['maple','candle','corn'], after:'나비가 꽃을 찾아 날아와요.' },
   { a:'sunflower', b:'sun', avoid:['bee','butterfly','dragonfly','honey','rain','sprout','rose','tulip','blossom','efan','fan','hat','bird','melon'], near:['moon','snowman','candle'], after:'해바라기는 해를 바라보며 피어요.' },
-  { a:'snowman', b:'gloves', avoid:['hat','coat','socks','carrot','briquette','broom','bucket','chestnut','sweetpotato','umbrella','sheep','kite','top','thread','rain','house'], near:['glasses','fan','shirt'], after:'장갑을 끼고 눈사람을 만들어요.' },
   { a:'candle', b:'cake', avoid:['lantern','moon','sun','songpyeon','ricecake','rice','book','house','bell','bowl','noodle','briquette','postbox','rose'], near:['donut','corn','kimbap'], after:'케이크에 촛불을 켜고 축하해요.' },
   { a:'moon', b:'songpyeon', avoid:['rabbit','owl','sun','ricecake','rice','persimmon','chestnut','pear','apple','peanut','candle','lantern','clock','hanbok','house','magpie','mortar','janggu','drum','kite','yut','pillow','onggi','stew','bird','airplane','frog','wheat','cake','radish','dog','top','bell','grape'], near:['kimbap','donut','noodle'], after:'추석에는 보름달을 보고 송편을 먹어요.' },
   { a:'janggu', b:'drum', avoid:['bell','hanbok','gat','radio','gomusin','jipsin','yut','fan','hat'], near:['teapot','basket','clock'], after:'장구 치고 북 치고, 어깨춤이 절로 나요.' },
@@ -35,7 +33,6 @@ const PAIRS = [
   { a:'iron', b:'shirt', avoid:['pants','hanbok','coat','towel','socks','gloves','hat','pillow','sewing','soap','washboard','thread','needle','scissors','radio','tv','efan','teapot','briquette'], near:['shoe','glasses','bag'], after:'다리미로 윗옷을 반듯하게 다려요.' },
   { a:'sewing', b:'hanbok', avoid:['thread','needle','scissors','shirt','pants','coat','socks','towel','pillow','gloves','hat','bag','iron','gat','chair'], near:['shoe','clock','glasses'], after:'재봉틀로 고운 저고리를 지어요.' },
   { a:'sun', b:'hat', avoid:['fan','efan','umbrella','melon','glasses','sunflower','moon','rain','rooster','snowman','sprout','towel','shirt','pants','gat','washboard','pepper','wheat','candle','frog','tangerine','rose','tulip','blossom','bee','briquette','grape','chamoe','hoe'], near:['gloves','coat','socks'], after:'햇볕이 뜨거우면 모자를 써요.' },
-  { a:'coat', b:'snowman', avoid:['hat','gloves','socks','shirt','pants','hanbok','shoe','gomusin','bag','umbrella','rain','briquette','iron','sewing','thread','needle','scissors','soap','washboard','maple','sheep','glasses','gat','towel','kite','top','chestnut','sweetpotato','stew','cane'], near:['sunflower','sun','butterfly'], after:'눈 오는 겨울에는 외투를 입어요.' },
   { a:'gat', b:'hanbok', avoid:['hat','gomusin','jipsin','coat','shirt','pants','shoe','comb','fan','cane','book','horse','house','janggu','drum','socks'], near:['glasses','gloves','bag'], after:'저고리를 입고 갓을 써요.' },
   { a:'hanbok', b:'gomusin', avoid:['jipsin','shoe','socks','gat','hat','coat','pants','shirt','needle','thread','sewing','iron','scissors','fan','comb','ring','bag','janggu','drum','soap','washboard','yut','songpyeon','moon','house','ricecake','kite','top'], near:['gloves','glasses','umbrella'], after:'저고리에는 고무신이 잘 어울려요.' },
   { a:'hoe', b:'potato', avoid:['sweetpotato','carrot','onion','garlic','radish','scallion','peanut','cabbage','corn','pepper','eggplant','cucumber','zucchini','pumpkin','tomato','shiitake','berry','melon','chamoe','sprout','wheat','jige','basket','hammer','cow','hat','gloves','sunflower','rose','tulip','bucket','jipsin'], near:['egg','tofu','grape'], after:'호미로 감자를 캐요.' },
@@ -43,11 +40,13 @@ const PAIRS = [
   { a:'turtle', b:'rabbit', avoid:['frog','fish','crab','duck','ship','egg','rain'], near:['dog','goat','horse'], after:'옛이야기에서 토끼와 거북이가 달리기를 해요.' },
   { a:'tiger', b:'ricecake', avoid:['sun','moon','persimmon','meat','rabbit','cow','pig','goat','sheep','dog','horse','cat','magpie','monkey','elephant','songpyeon','rice','rooster','fish','house','onggi','radish','turtle','frog','duck','chick','bird','owl','crab'], near:['donut','noodle','kimbap'], after:'떡 하나 주면 안 잡아먹지, 옛이야기에 나오지요.' },
   { a:'magpie', b:'persimmon', avoid:['tiger','house','rooster','bird','owl','chick','duck','letter','rice','wheat','corn','kite','hanbok','ricecake','apple','pear','grape','peach','berry','tangerine','banana','melon','chamoe','tomato','egg','butterfly','blossom','postbox','rabbit','elephant','cow','pig','horse','goat','dog','cat','turtle','frog','sheep','crab','monkey'], near:['carrot','garlic','radish'], after:'까치 먹으라고 감을 몇 개 남겨 두어요.' },
-  { a:'maple', b:'chestnut', avoid:['persimmon','apple','pear','grape','wheat','rice','sweetpotato','dragonfly','broom','corn','pumpkin','peanut','shiitake','radish','cabbage','pepper','moon','songpyeon','kimbap','sprout','rain','book','house','coat','cane','tangerine','basket','jige'], near:['berry','melon','tulip'], after:'가을이면 단풍이 들고 밤이 익어요.' },
   { a:'briquette', b:'teapot', avoid:['pot','stew','rice','noodle','bowl','fish','meat','sweetpotato','chestnut','corn','potato','kimchi','ricecake','snowman','coat','gloves','lantern','candle','house','iron','truck','jige','sun','bucket','egg','shiitake','socks','tofu'], near:['basket','clock','bag'], after:'연탄불에 주전자를 올려 물을 끓여요.' },
-  { a:'melon', b:'efan', avoid:['fan','sun','chamoe','peach','grape','berry','apple','pear','banana','tangerine','persimmon','tomato','corn','hat','frog','sunflower','spoon','rain','bowl','board','bucket','onggi','rabbit','dragonfly','tv','umbrella','cucumber','zucchini','pumpkin'], near:['iron','radio','sewing'], after:'더운 날 선풍기 앞에서 수박을 먹어요.' },
-  { a:'abacus', b:'pencil', avoid:['book','letter','bag','clock','phone','glasses','key','basket','yut'], near:['comb','spoon','hammer'], after:'주판으로 셈하고 연필로 적어요.' },
-  { a:'donut', b:'milk', avoid:['cake','honey','egg','berry','banana','apple','grape','peach','ricecake','songpyeon','kimbap','corn','teapot','bowl','noodle','rice','peanut','chestnut','tangerine','melon','persimmon','pear','chamoe','tomato','spoon'], near:['kimchi','fish','garlic'], after:'달콤한 도넛에 우유 한 잔이 좋아요.' }
+  { a:'cabbage', b:'kimchi', avoid:['radish','pepper','garlic','scallion','carrot','onion','zucchini','cucumber','potato','sweetpotato','eggplant','tomato','pumpkin','onggi','stew','rice','bowl','tofu','shiitake','fish','meat','seaweed','rabbit','goat','butterfly','sprout','board','pot','noodle','kimbap','corn','basket','bucket','hoe'], near:['cake','donut','milk'], after:'배추로 김치를 담가요.' },
+  { a:'wheat', b:'rice', avoid:['ricecake','songpyeon','noodle','kimbap','sprout','pot','bowl','mortar','paddle','spoon','stew','hoe','jige','jipsin','broom','corn','sun','rain','bird','cow','magpie','basket','cake','donut','chestnut','hat','egg','dragonfly','frog','rooster','chick','duck','peanut'], near:['melon','milk','tofu'], after:'벼를 거두어 밥을 지어요.' },
+  { a:'pot', b:'rice', avoid:['stew','noodle','kimbap','songpyeon','ricecake','bowl','spoon','paddle','meat','fish','potato','sweetpotato','corn','egg','chestnut','wheat','briquette','teapot','kimchi','tofu','seaweed','crab','cabbage','pumpkin','bucket','onggi','mortar','board','zucchini','shiitake','onion','radish','carrot','garlic','scallion','pepper','peanut','eggplant','cucumber'], near:['donut','tangerine','melon'], after:'가마솥에 밥을 지어요.' },
+  { a:'pencil', b:'letter', avoid:['book','abacus','board','bag','postbox','glasses','clock','scissors'], near:['key','comb','candle'], after:'연필로 편지를 써요.' },
+  { a:'shirt', b:'pants', avoid:['socks','hanbok','coat','shoe','gomusin','jipsin','hat','gat','gloves','iron','sewing','needle','thread','scissors','washboard','soap','towel','bag','glasses','umbrella','pillow'], near:['book','clock','radio'], after:'윗옷을 입고 바지를 입어요.' },
+  { a:'chick', b:'rooster', avoid:['egg','duck','bird','magpie','owl','sprout','corn','wheat'], near:['rabbit','dog','cat'], after:'병아리가 자라면 닭이 돼요.' }
 ];
 
 // 어울리는 짝(4~5단계): a와 b의 사이처럼, c에는 d. wrong은 "전혀 다른 것 → 비슷한 것" 순서. hard:1이면 5단계
@@ -64,7 +63,6 @@ const LINKS = [
   { a:'book', b:'bag', c:'kimchi', d:'onggi', wrong:['umbrella','rabbit','hammer','fan','comb'], after:'책은 가방에 넣고, 김치는 항아리에 담아요.', hard:0 },
   { a:'letter', b:'postbox', c:'rice', d:'bowl', wrong:['umbrella','rabbit','hammer','clock','teapot'], after:'편지는 우체통에 넣고, 밥은 사발에 담아요.', hard:0 },
   { a:'pencil', b:'letter', c:'sewing', d:'hanbok', wrong:['corn','clock','bowl','spoon','glasses'], after:'연필로 편지를 쓰고, 재봉틀로 저고리를 지어요.', hard:0 },
-  { a:'snowman', b:'gloves', c:'sunflower', d:'efan', wrong:['pencil','key','radio','socks','coat'], after:'겨울에는 장갑을 끼고, 여름에는 선풍기를 틀어요.', hard:0 },
   { a:'drum', b:'janggu', c:'rose', d:'tulip', wrong:['hammer','hat','bus','radio','bell'], after:'북과 장구는 악기, 장미와 튤립은 꽃이에요.', hard:0 },
   { a:'bus', b:'train', c:'cow', d:'pig', wrong:['key','tomato','hat','bike','airplane'], after:'버스와 기차는 탈것, 소와 돼지는 동물이에요.', hard:0 },
   { a:'apple', b:'grape', c:'shirt', d:'pants', wrong:['clock','spoon','corn','banana','berry'], after:'사과와 포도는 과일, 윗옷과 바지는 옷이에요.', hard:0 },
@@ -87,7 +85,6 @@ const LINKS = [
   { a:'efan', b:'fan', c:'coat', d:'gloves', wrong:['spoon','umbrella','basket','glasses','melon'], after:'선풍기와 부채는 시원하고, 외투와 장갑은 따뜻해요.', hard:1 },
   { a:'potato', b:'sweetpotato', c:'apple', d:'persimmon', wrong:['spoon','radio','corn','carrot','radish'], after:'감자와 고구마는 땅속에서, 사과와 감은 나무에서 나요.', hard:1 },
   { a:'letter', b:'book', c:'spoon', d:'key', wrong:['apple','towel','pillow','gloves','chair'], after:'편지와 책은 종이로, 수저와 열쇠는 쇠로 만들어요.', hard:1 },
-  { a:'socks', b:'shoe', c:'hat', d:'comb', wrong:['corn','clock','radio','pants','gloves'], after:'양말과 구두는 발에 신고, 모자와 참빗은 머리에 써요.', hard:1 },
   { a:'sunflower', b:'maple', c:'snowman', d:'blossom', wrong:['key','hat','candle','moon','rain'], after:'여름이 가면 가을이 오고, 겨울이 가면 봄이 와요.', hard:1 }
 ];
 

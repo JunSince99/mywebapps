@@ -12,7 +12,7 @@ const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirec
 const HEAD = `
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="어르신 놀이">
 <meta name="theme-color" content="#2f6b34">
 <meta name="format-detection" content="telephone=no">

@@ -1,6 +1,20 @@
 // 놀이 틀: 모든 활동이 "맞는 것을 만진다" 하나로 움직인다.
 {
+const OK = '#1b7a3d';                               // 정답 글자 색. 놀이 색이 붉으면 틀린 것처럼 보여서 늘 초록으로 한다
 const $ = id => document.getElementById(id), KEY = 'senior-play.v1';
+/* 화면: 기기 크기에 딱 맞추고 밀리지 않게 한다. 홈 화면에 추가한 아이폰·아이패드는 상태 표시줄만큼 짧게 재므로 실제 높이로 채운다 */
+const root = document.documentElement;
+function fitScreen() {
+  const wide = innerWidth > innerHeight, a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height), W = wide ? b : a, full = wide ? a : b;
+  const h = navigator.standalone && Math.abs(innerWidth - W) < 2 && full > innerHeight && full - innerHeight < 90 ? full : innerHeight;
+  root.style.setProperty('--H', h + 'px'); root.style.setProperty('--vh', h / 100 + 'px');
+}
+fitScreen(); addEventListener('resize', fitScreen); addEventListener('orientationchange', () => setTimeout(fitScreen, 300));
+document.addEventListener('touchmove', e => { if (!e.target.closest('#src')) e.preventDefault(); }, { passive: false });
+// 안드로이드 태블릿은 처음 만질 때 주소창을 숨긴다. 아이패드는 전체 화면에서 아래로 끌면 풀려 버려서 홈 화면에 추가해 쓴다
+if (document.fullscreenEnabled && /Android/i.test(navigator.userAgent) && !matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches)
+  addEventListener('click', () => { if (!document.fullscreenElement) root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); }, { once: true });
+
 const act = id => ACTS.find(a => a.id === id);
 const NOISY = ACTS.find(a => a.id === 'sound').items.map(q => q.ans).concat('radio', 'tv', 'sheep', 'owl', 'bee', 'monkey');   // 소리 문제에서는 소리 나는 것이 틀린 카드로 나오지 않게
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -372,7 +386,7 @@ const advance = () => { if (R.i < R.n - 1) { R.i++; problem(); } else finish(); 
 // 음식이 다 되면 완성된 음식 사진을 크게 차려 낸다
 function serve(done) {
   const { src, name } = R.P.served, k = token, d = document.createElement('img'); d.className = 'platter'; d.src = src; d.alt = '';
-  const go = () => { if (k !== token) return; document.body.append(d); Reward.hit({ from: $('scene').getBoundingClientRect(), node: d, name, color: R.a.color, span: .74 }).then(() => { d.remove(); if (k !== token) return; $('scene').innerHTML = `<img class="served" src="${src}" alt="${name}"><span class="dish">${name}</span>`; done(); }); };
+  const go = () => { if (k !== token) return; document.body.append(d); Reward.hit({ from: $('scene').getBoundingClientRect(), node: d, name, color: OK, span: .74 }).then(() => { d.remove(); if (k !== token) return; $('scene').innerHTML = `<img class="served" src="${src}" alt="${name}"><span class="dish">${name}</span>`; done(); }); };
   (d.decode ? d.decode() : Promise.resolve()).then(go, go);
 }
 function win({ card, c, s, total, pic, from, name, finale, medley }) {
@@ -397,7 +411,7 @@ function win({ card, c, s, total, pic, from, name, finale, medley }) {
   // 보상: 맞힌 것이 가운데로 떠올라 꽃잎이 피고, 그다음 장면이 완성된다
   const dish = lastStep && P.served;               // 재료를 다 넣었으면 말도 둘로 나눠, 완성 사진과 함께 '다 됐어요'를 읽는다
   setTimeout(() => k === token && Sound.say([s.done, lastStep && !dish && P.end].filter(Boolean).join(' ') || '좋아요.', () => { spoken = true; next(); }), 350);
-  Reward.hit({ from, node: sheet || pic, name, color: R.a.color, span: sheet ? medley.length === 4 ? .5 : .57 : .45 }).then(() => {
+  Reward.hit({ from, node: sheet || pic, name, color: OK, span: sheet ? medley.length === 4 ? .5 : .57 : .45 }).then(() => {
     if (sheet) sheet.remove();
     if (k !== token) return;
     if (lastStep) Reward.plant($('bed').children[R.i]); P.solve(c, idx); if (finale) { $('choices').classList.add('full'); Reward.fall(2200); }
