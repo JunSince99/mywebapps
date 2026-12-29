@@ -6,8 +6,9 @@
 <meta name="claude:search" content="어르신이 태블릿에서 맞는 그림을 만지기만 하면 되는 인지활동 놀이 모음. 속담 잇기, 노래 맞히기, 사진 퍼즐, 틀린 그림 찾기, 숫자 잇기, 길 찾기, 짝 찾기, 음식 만들기, 장보기, 시계 보기 등 모양 끼우기, 조각 그림 등 24가지 놀이 800여 문제가 있고, 음성 안내와 자동 도움, 쉽게·보통·어렵게와 저절로 맞춰지는 5단계 난이도가 있다. 실제 물건과 한국 풍경 사진, 실제 녹음한 동물·생활 소리를 쓰고, 맞힐 때마다 꽃이 피고 한 판이 끝나면 화면이 꽃밭으로 가득 찬다. 인지훈련 게임, 두뇌 퍼즐.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="color-scheme" content="light only">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<link rel="preload" href="art/pretendard.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:Pretendard;src:url(art/pretendard.woff2) format("woff2");font-weight:400 800;font-display:swap}
 :root{color-scheme:only light;--H:100%;--vh:1vh;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--cloth:#0b635d;--ink:#16211f;--paper:#fff;--glow:#f7931d;--teal:#02a99d}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{overscroll-behavior:none;background:#23552d}
@@ -26,35 +27,35 @@ img{display:block;max-width:100%;-webkit-user-drag:none;pointer-events:none}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:calc(14px + var(--st)) max(3vw,16px,var(--sr)) 14px max(3vw,16px,var(--sl))}
 .top h1{font-size:clamp(28px,4vw,42px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
 #band{position:relative;overflow:hidden;height:calc(clamp(56px,var(--vh)*15,150px) + var(--st));padding-top:var(--st);display:grid;place-items:center;background:#23552d}
-#band h1[hidden]{display:none}#band h1{position:relative;margin:0;background:#fff;color:#1d4a28;border-radius:999px;padding:.24em 1em .3em;font-size:clamp(30px,calc(var(--vh)*5.6),52px);line-height:1.1;font-weight:800;letter-spacing:-.02em;box-shadow:0 6px 20px #0a1f0f59}
+#band h1[hidden]{display:none}#band h1{position:relative;margin:0;background:#fff;color:#1d4a28;border-radius:999px;padding:.27em 1em;font-size:clamp(30px,calc(var(--vh)*5.6),52px);line-height:1.1;font-weight:800;letter-spacing:-.02em;box-shadow:0 6px 20px #0a1f0f59}
 .cloth{min-height:0;display:grid;gap:clamp(10px,1.5vw,18px);padding:clamp(8px,min(1.8vw,var(--vh)*2.6),22px) max(2.4vw,14px,var(--sr)) 4px max(2.4vw,14px,var(--sl));grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
 .patch{background:#fff;color:#fff;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;min-height:0;border-radius:20px;box-shadow:0 5px 0 #1d4a2826}
 .patch span{flex:1;min-height:0;position:relative;margin:10px}
 .patch img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .patch span,.patch.set i{container-type:size}.th{position:absolute;inset:0;margin:auto;width:min(100cqw,150cqh);aspect-ratio:3/2;font-style:normal}.th .bit{position:absolute;width:34%;height:47%;background-size:200% 200%;border-radius:3px}.th .loose{transform:rotate(9deg);box-shadow:0 0 0 2.5px #fff,0 3px 8px #0006}
-.patch b{background:var(--c);font-size:clamp(21px,2.7vw,34px);font-weight:800;line-height:1.2;text-align:center;padding:.4em .3em .46em}
+.patch b{background:var(--c);font-size:clamp(21px,2.7vw,34px);font-weight:800;line-height:1.2;text-align:center;padding:.43em .3em}
 .patch:active{transform:translateY(3px)}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px max(3vw,16px,var(--sr)) max(12px,var(--sb)) max(3vw,16px,var(--sl))}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px max(2.4vw,14px,var(--sr)) max(12px,var(--sb)) max(2.4vw,14px,var(--sl))}
 .btn{min-height:52px;padding:0 22px;border-radius:12px;background:#fff;font-weight:700;font-size:18px}
 .btn.main{background:var(--glow);color:#241300;font-weight:800;font-size:21px;padding:0 32px}
 .btn[aria-pressed=true]{background:#d9efec}
 .bar .sp{flex:1}
 .pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;min-height:56px;padding:0 22px 0 16px;border-radius:999px;background:#fff;color:#1d4a28;font-weight:800;font-size:20px;box-shadow:0 4px 14px #0a1f0f4d}.pill svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.pill:active{filter:brightness(.94)}
-.pill.dark{background:#0000003d;color:#fff;box-shadow:none;align-self:start}
-#band .pill{position:absolute;top:calc(50% + var(--st)/2);transform:translateY(-50%)}#band .back{left:max(2.4vw,14px,var(--sl));display:none}#home.in #band .back{display:inline-flex}#gear{right:max(2.4vw,14px,var(--sr));padding:0 22px 0 18px}#gear svg{stroke-width:2.4}
+.pill.dark{background:#0000003d;color:#fff;box-shadow:none}
+#band .pill{position:absolute;top:calc(50% + var(--st)/2);transform:translateY(-50%)}#band .back{left:max(2.4vw,14px,var(--sl));display:none}#home.in #band .back{display:inline-flex}#gear{right:max(2.4vw,14px,var(--sr));padding:0 20px 0 18px}#gear svg{stroke-width:2.4}
 #home.in #mix{display:none}#mix{margin-left:auto}
 .lvl{display:flex;align-items:center;gap:14px}.lvl>b{font-size:20px;font-weight:800;color:#1d4a28}.lvl em{font-style:normal;font-size:18px;color:#3f5a45;font-weight:600}
 .seg{display:flex;background:#fff;border-radius:12px;padding:4px;gap:2px}.seg button{min-width:52px;min-height:52px;padding:0 14px;border-radius:9px;font-weight:800;font-size:21px}.seg [aria-pressed=true]{background:#1d5a2c;color:#fff}
 #home:not(.in) .cloth{grid-template-columns:repeat(3,minmax(0,1fr))}.set span{display:grid;grid-template:1fr 1fr/1fr 1fr;gap:6px 14px;margin:12px 16px}.set i{font-style:normal;position:relative;min-height:0}.set b{font-size:clamp(24px,3vw,38px)}
 .patch img.pic{border-radius:12px;object-fit:cover}
 @media(max-height:700px){#band{height:calc(clamp(50px,var(--vh)*13,84px) + var(--st))}.bar{padding-top:8px}.bar .btn{min-height:48px}.bar .seg button{min-height:44px}#band .pill{min-height:50px}}
-@media(max-height:480px){#band .pill{min-height:42px;font-size:17px}#band h1{font-size:24px}.cloth{gap:8px}.patch{border-radius:14px}.patch span{margin:5px}.set span{margin:5px 12px;gap:3px 12px}.patch b,.set b{font-size:19px;padding:.18em .3em .24em}.bar{padding-top:6px;padding-bottom:max(6px,var(--sb))}.bar .seg{padding:2px}.bar .seg button{min-height:38px;font-size:18px}.bar .btn{min-height:42px;font-size:18px}}
+@media(max-height:480px){#band .pill{min-height:42px;font-size:17px}#band h1{font-size:24px}.cloth{gap:8px}.patch{border-radius:14px}.patch span{margin:5px}.set span{margin:5px 12px;gap:3px 12px}.patch b,.set b{font-size:19px;padding:.21em .3em}.bar{padding-top:6px;padding-bottom:max(6px,var(--sb))}.bar .seg{padding:2px}.bar .seg button{min-height:38px;font-size:18px}.bar .btn{min-height:42px;font-size:18px}}
 @media(max-width:760px),(orientation:portrait){.cloth,#home:not(.in) .cloth{grid-template-columns:repeat(2,minmax(0,1fr))}.patch b{font-size:clamp(20px,3.6vw,32px)}}
 @media(max-width:900px){.bar .lvl em{display:none}}
-@media(max-width:760px){.bar .lvl{width:100%}.bar .seg{flex:1}.bar .seg button{flex:1;min-width:0;padding:0 4px;font-size:18px}#mix{width:100%}#band .pill{font-size:0;gap:0;padding:0 15px}#band h1{font-size:28px}.pill.dark{font-size:0;padding:0 15px}}
+@media(max-width:760px){.bar .lvl{width:100%}.bar .seg{flex:1}.bar .seg button{flex:1;min-width:0;padding:0 4px;font-size:18px}#mix{width:100%}#band .pill,.pill.dark{font-size:0;gap:0;padding:0;width:56px}#band h1{font-size:28px}}
 </style>
 <main id="home" class="view on">
-  <div id="band"><button class="back pill" aria-label="뒤로 가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg>뒤로</button><h1 id="title" hidden></h1><button class="pill" id="gear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h2M12 17h8"/><circle cx="16" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/></svg>설정</button></div>
+  <div id="band"><button class="back pill" aria-label="뒤로 가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4l-8 8 8 8"/></svg>뒤로</button><h1 id="title" hidden></h1><button class="pill" id="gear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h2M12 17h8"/><circle cx="16" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/></svg>설정</button></div>
   <div class="cloth" id="cloth"></div>
   <div class="bar">
     <div class="lvl"><b>난이도</b><div class="seg" role="group" aria-label="난이도"><button data-lv="auto">자동</button><button data-lv="1">1</button><button data-lv="2">2</button><button data-lv="3">3</button><button data-lv="4">4</button><button data-lv="5">5</button></div><em></em></div>
@@ -89,7 +90,7 @@ img{display:block;max-width:100%;-webkit-user-drag:none;pointer-events:none}
 .dial{height:100%;width:100%;display:grid;place-items:center}.dial svg{height:100%;max-width:100%;aspect-ratio:1;filter:drop-shadow(0 4px 8px #0004)}#scene>.dial{height:94%}
 .card .im .sil{filter:brightness(0) opacity(.86)}
 .say{width:min(94%,1000px);min-height:62%;background:#fffdf6;border-radius:22px;display:grid;place-items:center;text-align:center;padding:clamp(12px,calc(var(--vh)*3),30px) clamp(16px,4vw,50px);box-shadow:0 8px 24px #0003}.say p{margin:0;font-size:clamp(26px,min(calc(var(--vh)*6.4),5.6cqw),62px);font-weight:800;line-height:1.4;text-wrap:balance}.say b{color:#1b7a3d}.say u{text-decoration-color:#c9b48a;text-decoration-thickness:4px;text-underline-offset:.2em}
-.heap{height:90%;width:90%;display:grid;grid-template-columns:repeat(var(--w),minmax(0,1fr));grid-template-rows:repeat(var(--h),minmax(0,1fr));gap:2% 3%}.heap img{width:100%;height:100%;object-fit:contain}
+.heap{height:90%;width:90%;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:2% 3%}.heap img{flex:none;width:calc((99.9% - 3%*(var(--w) - 1))/var(--w));height:calc((99.9% - 2%*(var(--h) - 1))/var(--h));object-fit:contain}
 .card.hint{animation:hint 1.3s ease-in-out infinite}
 @keyframes hint{0%,100%{box-shadow:0 0 0 6px var(--glow)}50%{box-shadow:0 0 0 14px var(--glow),0 0 50px 10px #f7931d99;transform:scale(1.035)}}
 #hand{position:fixed;z-index:9;width:clamp(90px,calc(var(--vh)*15),150px);left:0;top:0;opacity:0;pointer-events:none;filter:drop-shadow(0 6px 8px #0006)}
@@ -168,7 +169,7 @@ img{display:block;max-width:100%;-webkit-user-drag:none;pointer-events:none}
 .steps figure{margin:0;flex:1;max-width:260px;height:100%;background:#fff;border-radius:18px;padding:10px;display:flex;flex-direction:column;align-items:center}
 .steps figure img{flex:1;min-height:0;object-fit:contain}.steps figcaption{font-size:clamp(18px,calc(var(--vh)*3.2),30px);font-weight:700;line-height:1.25;white-space:nowrap}
 .steps svg{flex:none;width:clamp(28px,5vw,60px)}
-.steps .q{background:#ffffff40;border:4px dashed #fff;justify-content:center;color:#fff;font-size:clamp(48px,calc(var(--vh)*12),110px);font-weight:800}
+.steps .q{line-height:1;padding:6px;background:#ffffff40;border:4px dashed #fff;justify-content:center;color:#fff;font-size:clamp(48px,calc(var(--vh)*12),110px);font-weight:800}
 .steps.four{gap:1.4%}.steps.four hr{flex:none;width:4px;height:70%;border:0;background:#fff6;border-radius:3px;margin:0 1%}.steps.four svg{width:clamp(22px,3.4vw,44px)}
 .two2{gap:2%!important}.two2>div{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;gap:4%}.two2 img{flex:1;min-height:0;width:80%!important;height:auto!important}.two2 .tag{font-size:clamp(20px,min(calc(var(--vh)*7.6),6cqw),76px)}
 .stall{display:flex;align-items:center;justify-content:center;gap:5%;width:94%;height:90%}
@@ -186,11 +187,11 @@ img{display:block;max-width:100%;-webkit-user-drag:none;pointer-events:none}
 #play.wait #choices:not(.boxes){visibility:hidden}
 @media(orientation:portrait){#play.big #choices.flip{grid-template-columns:repeat(var(--fp),minmax(0,1fr))}#play.big #choices.pz{flex-direction:column;gap:2.5cqh}.puz{width:min(97cqw,54cqh*var(--ar))}.side{width:100%;min-height:0;flex-direction:row;gap:3cqw}.model{flex:0 0 26cqw;align-items:center}.model img{height:auto;width:100%}.copy .side{flex-direction:column}.copy .model{flex:0 0 55%}.pcs .puz,.copy .puz{width:min(90cqw,50cqh*var(--ar))}.bits{grid-template-columns:repeat(var(--bp),minmax(0,1fr))}#play.big #choices.diff{grid-template-columns:1fr}.r1 .shelf,.r2 .shelf{height:100%}}
 @media(max-height:480px) and (orientation:landscape){#choices{height:calc(var(--vh)*38);gap:8px 12px}#choices.rowsL{height:calc(var(--vh)*44);gap:6px 10px}#play.big #choices.rowsL{gap:6px 10px}#prompt{font-size:21px;gap:10px}#prompt svg{width:28px}#play .pill{min-height:40px;font-size:16px}#play,#play.big{grid-template-rows:auto minmax(0,1fr) auto 22px;gap:6px}#play.big{grid-template-rows:auto minmax(0,1fr) 22px}#scene{border-radius:14px}.card{border-radius:12px;padding:5px}.say{padding:4px 18px;min-height:80%;border-radius:12px}.say p{font-size:min(9.5cqw,20cqh,34px);line-height:1.25}#choices.lines .card{padding:2px 10px}}
-@media(orientation:portrait){#choices{grid-template-columns:repeat(var(--np),minmax(0,1fr));height:clamp(150px,calc(var(--vh)*30),340px)}#choices.rowsL{height:clamp(150px,calc(var(--vh)*30),340px)}#choices.rowsP{height:clamp(300px,calc(var(--vh)*46),620px)}#play.big #choices.rowsL,#play.big #choices.rowsP{height:auto}#choices.lines em{font-size:min(calc(var(--vh)*4.2),92cqw/var(--len),56px)}.card em{font-size:clamp(26px,6vw,60px)}.card.num em{font-size:clamp(48px,11vw,110px)}.steps.four figure{padding:6px}.ask{align-items:start}#prompt{font-size:clamp(24px,5.4vw,46px)}.card b{font-size:clamp(17px,3.6vw,34px)}.steps figcaption{font-size:clamp(13px,3vw,28px)}.steps figure{height:auto;max-height:100%;aspect-ratio:.8}.pot{height:auto;width:min(96cqw,135cqh)}}
+@media(orientation:portrait){#choices{grid-template-columns:repeat(var(--np),minmax(0,1fr));height:clamp(150px,calc(var(--vh)*30),340px)}#choices.rowsL{height:clamp(150px,calc(var(--vh)*30),340px)}#choices.rowsP{height:clamp(300px,calc(var(--vh)*46),620px)}#play.big #choices.rowsL,#play.big #choices.rowsP{height:auto}#choices.lines em{font-size:min(calc(var(--vh)*4.2),92cqw/var(--len),56px)}.card em{font-size:clamp(26px,6vw,60px)}.card.num em{font-size:clamp(48px,11vw,110px)}.steps.four figure{padding:6px}.steps.four .q{padding:2px}#prompt{font-size:clamp(24px,5.4vw,46px)}.card b{font-size:clamp(17px,3.6vw,34px)}.steps figcaption{font-size:clamp(13px,3vw,28px)}.steps figure{height:auto;max-height:100%;aspect-ratio:.8}.pot{height:auto;width:min(96cqw,135cqh)}}
 </style>
 <section id="play" class="view" aria-live="off">
   <div class="ask">
-    <button class="back pill dark" aria-label="뒤로 가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg>뒤로</button>
+    <button class="back pill dark" aria-label="뒤로 가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4l-8 8 8 8"/></svg>뒤로</button>
     <button id="prompt" aria-label="다시 듣기"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 18h9l12-10v32L15 30H6z" fill="#fff"/><path d="M33 16a11 11 0 0 1 0 16M38 10a19 19 0 0 1 0 28" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg><span id="ptext"></span></button>
   </div>
   <div id="scene"></div>
@@ -210,7 +211,7 @@ img{display:block;max-width:100%;-webkit-user-drag:none;pointer-events:none}
 </style>
 <section id="end" class="view">
   <div class="bravo"><h2 id="bravo">참 잘하셨어요</h2><div class="two" id="two"></div><button class="btn" id="again">한 번 더 하기</button></div>
-  <button class="back pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg>뒤로</button>
+  <button class="back pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4l-8 8 8 8"/></svg>뒤로</button>
 </section>
 
 <style>
@@ -219,8 +220,8 @@ img{display:block;max-width:100%;-webkit-user-drag:none;pointer-events:none}
 .sheet p{max-width:44em;margin:0 0 14px}#credit,#flowerCredit,#soundCredit{font-size:15px;padding-left:20px;overflow-wrap:anywhere}
 </style>
 <section id="src" class="view">
-  <div class="top"><button class="back pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg>뒤로</button><h1>사진·소리 출처</h1></div>
-  <div class="sheet"><p>문제에 나오는 사진은 위키미디어 공용의 공개 사진을 자르거나 배경을 지워 썼습니다. 고친 사진은 원본과 같은 조건으로 쓸 수 있습니다. 손 그림은 Microsoft Fluent Emoji(MIT)입니다. 지폐 도안은 한국은행의 것이며 '보기' 표시를 넣어 화면 놀이에만 씁니다. 인쇄해서 쓰지 마세요.</p><ul id="credit"></ul><h2>꽃밭의 꽃</h2><p>플리커에 공개된 꽃 사진(CC BY 2.0)의 배경을 지워 썼습니다.</p><ul id="flowerCredit"></ul><h2>소리</h2><p>소리 놀이에는 실제로 녹음한 소리를 자르고 크기를 맞춰 썼습니다.</p><ul id="soundCredit"></ul><h2>노래</h2><p>노래 놀이의 가락은 저작권이 끝난 옛 노래를 앱이 그 자리에서 연주합니다. 전래 민요, 홍난파·문호월의 곡, 외국의 옛 노래이며 노랫말은 싣지 않았습니다.</p><h2>글씨</h2><p>장보기 가격표는 배달의민족 연성체(SIL Open Font License 1.1)에서 필요한 글자만 담아 썼습니다. 골판지는 직접 만든 그림입니다.</p></div>
+  <div class="top"><button class="back pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4l-8 8 8 8"/></svg>뒤로</button><h1>사진·소리 출처</h1></div>
+  <div class="sheet"><p>문제에 나오는 사진은 위키미디어 공용의 공개 사진을 자르거나 배경을 지워 썼습니다. 고친 사진은 원본과 같은 조건으로 쓸 수 있습니다. 손 그림은 Microsoft Fluent Emoji(MIT)입니다. 글꼴은 Pretendard(SIL Open Font License 1.1)입니다. 지폐 도안은 한국은행의 것이며 '보기' 표시를 넣어 화면 놀이에만 씁니다. 인쇄해서 쓰지 마세요.</p><ul id="credit"></ul><h2>꽃밭의 꽃</h2><p>플리커에 공개된 꽃 사진(CC BY 2.0)의 배경을 지워 썼습니다.</p><ul id="flowerCredit"></ul><h2>소리</h2><p>소리 놀이에는 실제로 녹음한 소리를 자르고 크기를 맞춰 썼습니다.</p><ul id="soundCredit"></ul><h2>노래</h2><p>노래 놀이의 가락은 저작권이 끝난 옛 노래를 앱이 그 자리에서 연주합니다. 전래 민요, 홍난파·문호월의 곡, 외국의 옛 노래이며 노랫말은 싣지 않았습니다.</p><h2>글씨</h2><p>장보기 가격표는 배달의민족 연성체(SIL Open Font License 1.1)에서 필요한 글자만 담아 썼습니다. 골판지는 직접 만든 그림입니다.</p></div>
 </section>
 
 <style>

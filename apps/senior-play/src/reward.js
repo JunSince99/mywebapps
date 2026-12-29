@@ -13,7 +13,7 @@ const Reward = (() => {
 .rw-canvas{left:0;top:0;width:100%;height:100%;z-index:22}
 .rw-pic{z-index:23;opacity:0;transform-origin:50% 50%}
 .rw-name{z-index:24;left:0;right:0;display:flex;justify-content:center;opacity:0}
-.rw-name span{position:relative;padding:.24em .8em .28em;border-radius:.5em;background:var(--c);color:#fff;font-weight:800;line-height:1.15;letter-spacing:-.01em;white-space:nowrap;text-shadow:0 2px 8px #0009,0 0 2px #0008;box-shadow:0 8px 22px #0005}
+.rw-name span{position:relative;padding:.26em .8em;border-radius:.5em;background:var(--c);color:#fff;font-weight:800;line-height:1.15;letter-spacing:-.01em;white-space:nowrap;text-shadow:0 2px 8px #0009,0 0 2px #0008;box-shadow:0 8px 22px #0005}
 .gd{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}`;
   document.head.append(css);
 
