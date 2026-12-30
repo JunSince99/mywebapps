@@ -204,8 +204,8 @@ const PREP = {
     const mates = act('count').pools[0].filter(x => x.unit === u && x.ans !== q.ans && !ALIKE.some(s => s.includes(x.ans) && s.includes(q.ans)));
     if (lv === 4) { const o = one(mates.length ? mates : act('count').pools[0].filter(x => x.ans !== q.ans)); ids = shuffle(ids.concat(Array(rnd(3, 5)).fill(o.ans))); ask = `섞여 있어요. ${eun(name)} 몇 ${u}일까요?`; }
     if (lv === 5) { const k = rnd(2, 4);
-      if (mates.length && Math.random() < .5) { const o = one(mates); ids = ids.concat(Array(k).fill(o.ans)); ok = n + k; ask = `${wa(name)} ${eun(nm(o.ans))} 모두 몇 ${u}일까요?`; done = `${HAN[n]} ${u}에 ${HAN[k]} ${u}를 더하면 ${HAN[ok]} ${josa(u)}.`; }
-      else { const t = n + k; ids = Array(t).fill(q.ans); ok = n; ask = `여기서 ${HAN[k]} ${eul(u)} 빼면 몇 ${iga(u)} 남을까요?`; done = `${HAN[t]} ${u}에서 ${HAN[k]} ${eul(u)} 빼면 ${HAN[ok]} ${josa(u)}.`; } }
+      if (mates.length && Math.random() < .5) { const o = one(mates); ids = ids.concat(Array(k).fill(o.ans)); ok = n + k; ask = `${wa(name)}\u2005${eun(nm(o.ans))} 모두 몇 ${u}일까요?`; done = `${HAN[n]} ${u}에\u2005${HAN[k]} ${u}를 더하면\u2005${HAN[ok]} ${josa(u)}.`; }
+      else { const t = n + k; ids = Array(t).fill(q.ans); ok = n; ask = `여기서 ${HAN[k]} ${eul(u)} 빼면 몇 ${iga(u)} 남을까요?`; done = `${HAN[t]} ${u}에서\u2005${HAN[k]} ${eul(u)} 빼면\u2005${HAN[ok]} ${josa(u)}.`; } }
     done = done.replace(`${u}를 더하면`, `${eul(u)} 더하면`) || `${HAN[ok]} ${josa(u)}.`;
     const no = lv < 3 ? shuffle([1, 2, 3, 4, 5, 6].filter(k => Math.abs(k - ok) > (lv === 1 ? 1 : 0))).slice(0, 3) : shuffle([ok - 2, ok - 1, ok + 1, ok + 2].filter(k => k > 0)).slice(0, 3);
     const w = Math.ceil(Math.sqrt(ids.length * 2)), tilt = ids.map(() => rnd(-7, 7));
@@ -216,7 +216,7 @@ const PREP = {
       return { all: true, steps: [{ ask: `${timeSay(h, m)}을 가리키는 시계는 어느 것일까요?`, ok: face(h, m), no: [face(add(h, 3), m), face(h, (m + 30) % 60), face(add(h, -2), (m + 15) % 60)], done: `${timeSay(h, m)}이에요.` }], solve() {}, draw: () => `<div class="say"><p><b>${h}시 ${m}분</b></p></div>` };
     }
     if (lv === 5) { const plus = [20, 30, 40, 50][(h + m / 5) % 4], T = h * 60 + m + plus, H = add(T / 60 | 0, 0), M = T % 60, seen = new Set([H + ':' + M]), no = [t(h, (m + plus) % 60 || 30), t(H, (M + 10) % 60), t(add(H, 1), M), t(add(H, -1), (M + 5) % 60), t(add(H, 2), M)].filter(c => !seen.has(c.key) && seen.add(c.key));
-      return { all: true, steps: [{ ask: `지금은 ${timeSay(h, m)}이에요. ${sino(plus)} 분 뒤에는 몇 시 몇 분일까요?`, title: `${plus}분 뒤에는 몇 시 몇 분일까요?`, ok: t(H, M), no: no.slice(0, 3), done: `${sino(plus)} 분 뒤에는 ${timeSay(H, M)}${M ? '이에요' : '예요'}.` }], solve() {}, draw: () => dial(h, m) }; }
+      return { all: true, steps: [{ ask: `지금은\u2005${timeSay(h, m)}이에요. ${sino(plus)} 분 뒤에는 몇 시 몇 분일까요?`, title: `${plus}분 뒤에는 몇 시 몇 분일까요?`, ok: t(H, M), no: no.slice(0, 3), done: `${sino(plus)} 분 뒤에는\u2005${timeSay(H, M)}${M ? '이에요' : '예요'}.` }], solve() {}, draw: () => dial(h, m) }; }
     const no = m ? [t(add(h, 3), 30), t(h, 0), t(add(h, 1), 30)] : lv === 3 ? [t(add(h, 4), 0), t(h, 30), t(add(h, -1), 0)] : [t(add(h, 4), 0), t(add(h, -3), 0)];
     return { steps: [{ ask: '지금 몇 시일까요?', ok: t(h, m), no, done: `${timeSay(h, m)}${m ? '이에요' : '예요'}.` }], solve() {}, draw: () => dial(h, m) }; },
   money(q, lv) {
@@ -283,7 +283,8 @@ function problem(again) {
     later(() => { $('play').classList.remove('wait'); if (P.first) $('scene').innerHTML = P.draw(); step(); }, ms + 1100);
   } else { $('play').classList.remove('wait'); step(); }
 }
-function ask(t, then, title) { $('ptext').textContent = title || t; Sound.say(t, then); }
+const seen = t => t.replace(/\u2005/g, ' ');       // 말을 이어 붙이는 자리 표시(\u2005)는 화면에서 보통 빈칸으로 적는다
+function ask(t, then, title) { $('ptext').textContent = seen(title || t); Sound.say(t, then); }
 
 // 카드 배열: [가로 화면 칸 수, 세로 화면 칸 수]
 function shape(n, P, lines) {
@@ -413,7 +414,7 @@ function win({ card, c, s, total, pic, from, name, finale, medley }) {
     if (lastStep) Reward.plant($('bed').children[R.i]); P.solve(c, idx); if (finale) { $('choices').classList.add('full'); Reward.fall(2200); }
     if (P.big) { if (pic) pic.style.visibility = ''; if (P.boxes) $('choices').classList.add('open'); }
     else if (P.show && !P.first) { if (P.open) $('tray').classList.remove('hid'); } else $('scene').innerHTML = P.draw();
-    if (!dish && (lastStep && P.end || s.done.length > 8)) $('ptext').textContent = lastStep && P.end ? P.end : s.done;
+    if (!dish && (lastStep && P.end || s.done.length > 8)) $('ptext').textContent = seen(lastStep && P.end ? P.end : s.done);
     setTimeout(() => { shown = true; next(); }, dish ? 900 : lastStep ? 1900 : 700);
   });
   if (finale) return;

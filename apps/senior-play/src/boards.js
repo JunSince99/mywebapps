@@ -120,7 +120,7 @@ const Boards = h => {
       pattern(q, lv) {
         const S = shuffle(['circle', 'square', 'triangle', 'star', 'heart', 'flower', 'diamond', 'moon']), C = shuffle(['red', 'yellow', 'blue', 'green', 'purple', 'orange']), t = (s, c, n = 1) => `${s}/${c}/${n}`;
         const draw = k => { const [s, c, n] = k.split('/'), p = { 1: [[0, 0, 1]], 2: [[2, 26, .48], [50, 26, .48]], 3: [[26, 2, .48], [2, 50, .48], [50, 50, .48]] }[n]; return `<svg class="tp" viewBox="-6 -6 112 112" aria-hidden="true">${p.map(([x, y, z]) => `<g transform="translate(${x} ${y}) scale(${z})">${paintIn(SHAPE[s][1], c)}</g>`).join('')}</svg>`; };
-        const say = k => { const [s, c, n] = k.split('/'); return `${HUE[c]} ${SHAPE[s][0]}${n > 1 ? ' ' + HAN[n] + ' 개' : ''}`; }, card = k => ({ key: k, html: draw(k), name: '', say: say(k), label: say(k) }); let cells, hole, no, cols;
+        const say = k => { const [s, c, n] = k.split('/'); return `${HUE[c]} ${SHAPE[s][0]}${n > 1 ? '\u2005' + HAN[n] + ' 개' : ''}`; }, card = k => ({ key: k, html: draw(k), name: '', say: say(k), label: say(k) }); let cells, hole, no, cols;
         const [a, b, c] = [t(S[0], C[0]), t(S[1], C[1]), t(S[2], C[2])];
         if (lv === 1) { cells = [a, b, a, b]; hole = 3; no = [t(S[2], C[2])]; }
         else if (lv === 2) { cells = one([[a, b, a, b, a, b], [a, a, b, a, a, b]]); hole = 5; no = [a, c]; }
@@ -216,12 +216,12 @@ const Boards = h => {
       }
       const straight = x => { if (x === at || to >= 0) return null; const d = x - at, step = x % c === at % c ? Math.sign(d) * c : (x / c | 0) === (at / c | 0) ? Math.sign(d) : 0; if (!step) return null; const out = []; for (let i = at; i !== x; i += step) { if (!link[i].has(i + step)) return null; out.push(i + step); } return out; };
       return { cls: 'maze', ask: `${q.say} 길을 따라가 보세요.`, done: q.after,
-        html: () => `<div class="field" style="--c:${c};--r:${r}"><canvas aria-hidden="true"></canvas><svg viewBox="0 0 ${c * 100} ${r * 100}" aria-hidden="true"><polyline class="trail" fill="none" stroke="#f7931d" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>${Array.from({ length: N }, (_, i) => `<button class="card way" data-i="${i}" style="left:${i % c / c * 100}%;top:${(i / c | 0) / r * 100}%"></button>`).join('')}<div class="goal" style="left:${X(goal) / c * 100}%;top:${Y(goal) / r * 100}%">${img(q.to)}</div><div class="runner">${img(q.ans)}</div></div>`,
+        html: () => `<div class="field" style="--c:${c};--r:${r};--a:${q.size[0]};--b:${q.size[1]}"><canvas aria-hidden="true"></canvas><svg viewBox="0 0 ${c * 100} ${r * 100}" aria-hidden="true"><polyline class="trail" fill="none" stroke="#f7931d" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>${Array.from({ length: N }, (_, i) => `<button class="card way" data-i="${i}" style="left:${i % c / c * 100}%;top:${(i / c | 0) / r * 100}%"></button>`).join('')}<div class="goal" style="left:${X(goal) / c * 100}%;top:${Y(goal) / r * 100}%">${img(q.to)}</div><div class="runner"><i></i>${img(q.ans)}</div></div>`,
         start(x) { root = x; field = x.querySelector('.field'); runner = x.querySelector('.runner'); line = x.querySelector('.trail'); ground(); paint(); }, resize() { ground(); paint(); },
         // 손가락(e)을 뗄 때까지 따라간다. f: moved() 한 칸 갔을 때, rest() 멈췄을 때, arrive(도착 칸)
         drive(e, f) {
           if (arrived) return; const id = e.pointerId, box = field.getBoundingClientRect(), u = box.width / c, put = v => { const p = [(v.clientX - box.left) / u, (v.clientY - box.top) / u], z = wants[wants.length - 1]; if (!z || wants.length < 2 || Math.hypot(p[0] - z[0], p[1] - z[1]) > .2) wants.push(p); else wants[wants.length - 1] = p; if (wants.length > 40) wants.shift(); };
-          wants = []; hands = { ...f, up: false, id }; put(e); wake(); const mine = hands;
+          field.classList.add('off'); wants = []; hands = { ...f, up: false, id }; put(e); wake(); const mine = hands;
           const move = v => { if (v.pointerId !== id) return; if (hands !== mine) return off(); const all = v.getCoalescedEvents ? v.getCoalescedEvents() : []; (all.length ? all : [v]).forEach(put); wake(); };
           const end = v => { if (v.pointerId !== id) return; off(); mine.up = true; if (hands === mine) wake(); };
           const off = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); };

@@ -253,12 +253,12 @@ const ACTS = [
   { id:'flip', name:'카드 뒤집기', color:'#1f5673', perRound:3, items:['apple','cat','bus','rose','teapot','rabbit','clock','umbrella','duck','melon','drum','hat','bike','carrot','owl','cake','key','sunflower','horse','radio','kite','fish','shoe','book'].map(ans => ({ ans })) },
   { id:'dots', name:'숫자 잇기', color:'#5b3a7a', perRound:3, items:Object.keys(DOTS).map(ans => ({ ans })) },
   { id:'maze', name:'길 찾기', color:'#2c6b2f', perRound:3, items:[
-      { ans:'chick', to:'rooster', say:'병아리를 엄마 닭에게 데려다주세요.', after:'엄마를 만났어요.' }, { ans:'cat', to:'fish', say:'고양이를 생선 있는 데로 데려다주세요.', after:'고양이가 신이 났어요.' },
-      { ans:'rabbit', to:'carrot', say:'토끼를 당근 있는 데로 데려다주세요.', after:'토끼가 당근을 먹어요.' }, { ans:'dog', to:'house', say:'개를 집으로 데려다주세요.', after:'집에 잘 왔어요.' },
-      { ans:'letter', to:'postbox', say:'편지를 우체통까지 가져다주세요.', after:'편지를 부쳤어요.' }, { ans:'butterfly', to:'rose', say:'나비를 장미꽃으로 데려다주세요.', after:'나비가 꽃에 앉았어요.' },
-      { ans:'monkey', to:'banana', say:'원숭이를 바나나 있는 데로 데려다주세요.', after:'원숭이가 바나나를 먹어요.' }, { ans:'car', to:'house', say:'자동차를 집까지 몰아 주세요.', after:'집에 잘 왔어요.' },
-      { ans:'magpie', to:'persimmon', say:'까치를 감 있는 데로 데려다주세요.', after:'까치가 감을 먹어요.' }, { ans:'cow', to:'wheat', say:'소를 논으로 데려다주세요.', after:'논에 잘 왔어요.' },
-      { ans:'tiger', to:'ricecake', say:'호랑이를 떡 있는 데로 데려다주세요.', after:'호랑이가 떡을 먹어요.' } ] },
+      { ans:'chick', to:'rooster', size:[0.5, 0.98], say:'병아리를 엄마 닭에게 데려다주세요.', after:'엄마를 만났어요.' }, { ans:'cat', to:'fish', size:[0.84, 0.58], say:'고양이를 생선 있는 데로 데려다주세요.', after:'고양이가 신이 났어요.' },
+      { ans:'rabbit', to:'carrot', size:[0.76, 0.54], say:'토끼를 당근 있는 데로 데려다주세요.', after:'토끼가 당근을 먹어요.' }, { ans:'dog', to:'house', size:[0.6, 1.06], say:'개를 집으로 데려다주세요.', after:'집에 잘 왔어요.' },
+      { ans:'letter', to:'postbox', size:[.5, 1.24], say:'편지를 우체통까지 가져다주세요.', after:'편지를 부쳤어요.' }, { ans:'butterfly', to:'rose', size:[0.5, 0.84], say:'나비를 장미꽃으로 데려다주세요.', after:'나비가 꽃에 앉았어요.' },
+      { ans:'monkey', to:'banana', size:[0.86, 0.54], say:'원숭이를 바나나 있는 데로 데려다주세요.', after:'원숭이가 바나나를 먹어요.' }, { ans:'car', to:'house', size:[0.64, 1.06], say:'자동차를 집까지 몰아 주세요.', after:'집에 잘 왔어요.' },
+      { ans:'magpie', to:'persimmon', size:[0.74, 0.5], say:'까치를 감 있는 데로 데려다주세요.', after:'까치가 감을 먹어요.' }, { ans:'cow', to:'wheat', size:[0.8, 1.02], say:'소를 논으로 데려다주세요.', after:'논에 잘 왔어요.' },
+      { ans:'tiger', to:'ricecake', size:[0.94, 0.56], say:'호랑이를 떡 있는 데로 데려다주세요.', after:'호랑이가 떡을 먹어요.' } ] },
   { id:'diff', name:'틀린 그림 찾기', color:'#7a4313', perRound:3, items:Array.from({ length:40 }, (_, i) => ({ i })) },
 
   // 색과 모양(boards.js). 조각 그림 말고는 할 때마다 새로 만들어진다
