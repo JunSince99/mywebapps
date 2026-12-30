@@ -224,7 +224,7 @@ img{display:block;max-width:100%;-webkit-user-drag:none;pointer-events:none}
 </style>
 <section id="src" class="view">
   <div class="top"><button class="back pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4l-8 8 8 8"/></svg>뒤로</button><h1>사진·소리 출처</h1></div>
-  <div class="sheet"><p>문제에 나오는 사진은 위키미디어 공용의 공개 사진을 자르거나 배경을 지워 썼습니다. 고친 사진은 원본과 같은 조건으로 쓸 수 있습니다. 손 그림은 Microsoft Fluent Emoji(MIT)입니다. 글꼴은 Pretendard(SIL Open Font License 1.1)입니다. 지폐 도안은 한국은행의 것이며 '보기' 표시를 넣어 화면 놀이에만 씁니다. 인쇄해서 쓰지 마세요.</p><ul id="credit"></ul><h2>꽃밭의 꽃</h2><p>플리커에 공개된 꽃 사진(CC BY 2.0)의 배경을 지워 썼습니다.</p><ul id="flowerCredit"></ul><h2>소리</h2><p>소리 놀이에는 실제로 녹음한 소리를 자르고 크기를 맞춰 썼습니다.</p><ul id="soundCredit"></ul><h2>글씨</h2><p>장보기 가격표는 배달의민족 연성체(SIL Open Font License 1.1)에서 필요한 글자만 담아 썼습니다. 골판지는 직접 만든 그림입니다.</p></div>
+  <div class="sheet"><p>문제에 나오는 사진은 위키미디어 공용의 공개 사진을 자르거나 배경을 지워 썼습니다. 고친 사진은 원본과 같은 조건으로 쓸 수 있습니다. 손 그림은 Microsoft Fluent Emoji(MIT)입니다. 글꼴은 Pretendard(SIL Open Font License 1.1)입니다. 지폐 도안은 한국은행의 것이며 '보기' 표시를 넣어 화면 놀이에만 씁니다. 인쇄해서 쓰지 마세요. 여자·남자 목소리는 사람이 아니라 음성 합성 모델 Supertonic 3(Supertone Inc., OpenRAIL-M)로 만든 것입니다.</p><ul id="credit"></ul><h2>꽃밭의 꽃</h2><p>플리커에 공개된 꽃 사진(CC BY 2.0)의 배경을 지워 썼습니다.</p><ul id="flowerCredit"></ul><h2>소리</h2><p>소리 놀이에는 실제로 녹음한 소리를 자르고 크기를 맞춰 썼습니다.</p><ul id="soundCredit"></ul><h2>글씨</h2><p>장보기 가격표는 배달의민족 연성체(SIL Open Font License 1.1)에서 필요한 글자만 담아 썼습니다. 골판지는 직접 만든 그림입니다.</p></div>
 </section>
 
 <style>
@@ -235,12 +235,14 @@ img{display:block;max-width:100%;-webkit-user-drag:none;pointer-events:none}
 #pause .lvl{flex-wrap:wrap;margin:0 0 clamp(18px,calc(var(--vh)*3.4),30px)}#pause .seg{background:#eef4ea}
 .duo9{display:grid;grid-template-columns:1fr 1fr;gap:14px}.duo9 .btn{min-height:76px;font-size:24px;font-weight:800;background:#eef4ea}.duo9 .btn.main{background:var(--glow)}.box9>.btn.main{width:100%;margin-top:20px;min-height:60px}
 @media(max-width:560px){.duo9{grid-template-columns:1fr}.row{gap:8px}.row>b{font-size:18px}}
-@media(max-height:480px){.over{padding:8px}.box9{width:min(760px,100%);padding:12px 22px}.box9 h2{margin-bottom:6px;font-size:22px}.row{min-height:0;padding:4px 0}.row>b{font-size:18px}.row .seg button,.row .btn{min-height:40px;font-size:17px}.box9>.btn.main{min-height:44px;margin-top:8px}.duo9 .btn{min-height:56px}}
+@media(max-height:480px){.over{padding:8px}.box9{width:min(760px,100%);padding:9px 22px}.box9 h2{margin-bottom:6px;font-size:22px}.row{min-height:0;padding:2px 0}.row>b{font-size:18px}.row .seg button,.row .btn{min-height:40px;font-size:17px}.box9>.btn.main{min-height:44px;margin-top:8px}.duo9 .btn{min-height:56px}}
+#voiceRow.dim .seg{opacity:.5}
 </style>
 <div class="over" id="panel" role="dialog" aria-label="설정"><div class="box9">
   <h2>설정</h2>
   <div class="row"><b>도움이 나오는 때</b><div class="seg"><button data-set-slow="1">느긋하게</button><button data-set-slow="0">빨리</button></div></div>
   <div class="row"><b>소리</b><div class="seg"><button data-set-sound="1">켜기</button><button data-set-sound="0">끄기</button></div></div>
+  <div class="row" id="voiceRow"><b>목소리</b><div class="seg"><button data-set-voice="f5">여자</button><button data-set-voice="m5">남자</button><button data-set-voice="device">기기 목소리</button></div></div>
   <div class="row" id="fullRow"><b>화면 꽉 채우기</b><button class="btn" id="full">켜기·끄기</button></div>
   <div class="row"><b>사진·소리 출처</b><button class="btn" id="openSrc">보기</button></div>
   <button class="btn main back">닫기</button>
@@ -256,6 +258,7 @@ img{display:block;max-width:100%;-webkit-user-drag:none;pointer-events:none}
 <script src="pairs.js"></script>
 <script src="content.js"></script>
 <script src="snds.js"></script>
+<script src="voices.js"></script>
 <script src="sound.js"></script>
 <script src="credits.js"></script>
 <script src="flowers.js"></script>

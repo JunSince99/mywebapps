@@ -45,6 +45,6 @@ writeFileSync(join(OUT, 'index.html'), html);
 const files = walk(OUT), sw = readFileSync('tools/sw.template.js', 'utf8');
 const hash = createHash('sha256').update(sw); files.forEach(f => hash.update(f.slice(OUT.length)).update(readFileSync(f)));
 const version = hash.digest('hex').slice(0, 10);
-const assets = files.map(f => './' + f.slice(OUT.length + 1).replaceAll('\\', '/')).filter(f => f !== './index.html');
+const assets = files.map(f => './' + f.slice(OUT.length + 1).replaceAll('\\', '/')).filter(f => f !== './index.html' && !f.startsWith('./voice/'));
 writeFileSync(join(OUT, 'sw.js'), sw.replace('__VERSION__', version).replace('__ASSETS__', JSON.stringify(['./', ...assets])));
 console.log(`built ${OUT} version ${version} (${assets.length + 1} files)`);

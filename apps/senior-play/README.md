@@ -14,3 +14,11 @@
 
 - 사진을 더할 때는 `credits.js`에도 출처를 더합니다.
 - 첫 방문 때 모든 파일을 저장해 인터넷 없이도 됩니다. 새 버전은 뒤에서 받아 두었다가 화면을 껐다 켤 때 바뀝니다.
+
+## Voices
+
+Speech is pre-recorded: `src/voices.js` maps each phrase to a pack in `src/voice/<f5|m5>/<activity>.js` (base64 mp3, 24 kHz mono).
+Made with Supertonic 3 (Supertone Inc., OpenRAIL-M) through sherpa-onnx. A phrase that has no recording is read by the device's own Korean voice,
+so new questions still talk, only in the other voice, until the recordings are regenerated.
+In spoken text, U+2005 marks a place where two recordings are joined; it is shown as a normal space.
+The service worker saves voice packs when they are first used, in a cache of its own.

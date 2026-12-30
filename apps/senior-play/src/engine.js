@@ -44,11 +44,12 @@ const BOWL = c => `<svg viewBox="0 0 600 400" aria-hidden="true"><ellipse cx="30
 // 난이도: 자동이면 1단계에서 시작해 하시는 대로 오르내리고, 숫자를 고르면 그 단계에 머문다
 const LEVELS = { auto: '잘하시면 저절로 올라가요', 1: '가장 쉬워요', 2: '쉬워요', 3: '보통이에요', 4: '어려워요', 5: '가장 어려워요' }, OLD = { easy: '1', mid: '3', hard: '5' };
 const range = () => S.level === 'auto' ? [1, 5] : [+S.level, +S.level];
-let S = { slow: true, sound: true, level: 'auto', at: {} };
-try { const o = JSON.parse(localStorage.getItem(KEY)) || {}; S = { slow: o.slow !== false, sound: o.sound !== false, level: LEVELS[o.level] ? String(o.level) : OLD[o.level] || 'auto', at: o.at || {} }; } catch (e) {}
+const VOICE_NAMES = { f5: 1, m5: 1, device: 1 };
+let S = { slow: true, sound: true, voice: 'f5', level: 'auto', at: {} };
+try { const o = JSON.parse(localStorage.getItem(KEY)) || {}; S = { slow: o.slow !== false, sound: o.sound !== false, voice: VOICE_NAMES[o.voice] ? o.voice : 'f5', level: LEVELS[o.level] ? String(o.level) : OLD[o.level] || 'auto', at: o.at || {} }; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const played = {};                                 // 켜 둔 동안 덜 한 활동부터 권하려고 센다. 끄면 사라진다
-save(); Sound.on = S.sound;
+save(); Sound.on = S.sound; Sound.voice = S.voice; Sound.ready('');
 
 /* ── 화면 전환 ── */
 function view(id) { document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id)); if (id !== 'play') stopRound(); }
@@ -68,6 +69,7 @@ function home(g) {
 function showSettings() {
   document.querySelectorAll('.lvl button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lv === S.level)); document.querySelectorAll('.lvl em').forEach(x => { x.textContent = LEVELS[S.level]; });
   document.querySelectorAll('[data-set-slow]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.setSlow === '1') === S.slow)); document.querySelectorAll('[data-set-sound]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.setSound === '1') === S.sound));
+  document.querySelectorAll('[data-set-voice]').forEach(b => b.setAttribute('aria-pressed', b.dataset.setVoice === S.voice)); $('voiceRow').classList.toggle('dim', !S.sound);
 }
 let sized; addEventListener('resize', () => { clearTimeout(sized); sized = setTimeout(() => { if ($('home').classList.contains('on')) Reward.garden($('band'), { size: .125 }); else if ($('end').classList.contains('on')) Reward.garden($('end')); }, 250); });
 
@@ -87,7 +89,7 @@ const nextUp = (a, lv, use) => { const n = poolNo(a, lv), key = n ? a.id + n : a
 // lv를 주면 그 단계에서 시작하고, stay면 그 단계에 머문다(점검용)
 function start(id, lv, stay) {
   stopRound(); const a = act(id), [lo, hi] = range();
-  Sound.init(); document.body.style.setProperty('--cloth', a.color);
+  Sound.init(); Sound.ready(id); document.body.style.setProperty('--cloth', a.color);
   // 쉬운 쪽에서 시작해, 잘하시면 그 판 안에서 올라간다
   R = { a, lv: lv || Math.max(lo, Math.min(hi, carry)), lo: stay ? lv : lo, hi: stay ? lv : hi, clean: 0, stuck: 0, n: a.perRound, i: 0 };
   $('bed').innerHTML = '<i></i>'.repeat(R.n);         // 문제 수만큼 빈 화분, 하나 풀 때마다 꽃이 핀다
@@ -505,9 +507,17 @@ $('cloth').onclick = e => { const b = e.target.closest('[data-act]'), g = e.targ
 $('mix').onclick = () => { group = null; start(shuffle(ACTS).sort(less)[0].id); };
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.lv) S.level = d.lv; else if (d.setSlow) S.slow = d.setSlow === '1'; else if (d.setSound) { S.sound = d.setSound === '1'; Sound.on = S.sound; } else return;
+  if (d.lv) S.level = d.lv; else if (d.setSlow) S.slow = d.setSlow === '1'; else if (d.setSound) { S.sound = d.setSound === '1'; Sound.on = S.sound; }
+  else if (d.setVoice) { S.voice = Sound.voice = d.setVoice; if (!S.sound) S.sound = Sound.on = true; Sound.init(); Sound.say('안녕하세요. 이 목소리로 읽어 드릴게요.'); keep(); }   // 고르면 바로 들려 드린다
+  else return;
   save(); showSettings();
 });
+// 고른 목소리를 조금씩 모두 받아 두어, 인터넷이 끊겨도 말이 나오게 한다(웹앱으로 깔았을 때만)
+function keep() {
+  const v = S.voice; if (v === 'device' || !navigator.serviceWorker || !navigator.serviceWorker.controller) return;
+  (async () => { for (const n of VOICE_PACKS) { if (S.voice !== v) return; try { await (await fetch(`voice/${v}/${n}.js?v=${VOICE_ID}`)).arrayBuffer(); } catch (e) { return; } await new Promise(r => setTimeout(r, 300)); } })();
+}
+setTimeout(keep, 6000);
 $('gear').onclick = () => { showSettings(); $('panel').classList.add('on'); arm(); };
 $('panel').onclick = e => { if (e.target === $('panel')) back(); };
 $('full').onclick = () => { const d = document, r = d.documentElement; try { const p = d.fullscreenElement ? d.exitFullscreen() : (r.requestFullscreen || r.webkitRequestFullscreen).call(r); p && p.catch && p.catch(() => {}); } catch (e) {} };
