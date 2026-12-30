@@ -55,12 +55,12 @@ function view(id) { document.querySelectorAll('.view').forEach(v => v.classList.
 // 색과 모양 놀이의 그림표
 const face = a => THUMB(a.id);
 const patch = a => `<button class="patch" data-act="${a.id}" style="--c:${a.color}"><span>${face(a)}</span><b>${a.name}</b></button>`;
-const setCard = g => `<button class="patch set" data-set="${g.id}" style="--c:${g.color}"><span>${g.acts.map(id => `<i>${face(act(id))}</i>`).join('')}</span><b>${g.name}</b></button>`;
+const setCard = g => `<button class="patch set${g.acts.length === 3 ? ' n3' : ''}" data-set="${g.id}" style="--c:${g.color}"><span>${g.acts.map(id => `<i>${face(act(id))}</i>`).join('')}</span><b>${g.name}</b></button>`;
 let group = null;                                  // 지금 펼쳐 둔 묶음
 function home(g) {
   group = g || null; carry = 0;
   $('title').textContent = group ? group.name : ''; $('title').hidden = !group;   // 처음 화면에는 제목을 두지 않는다
-  $('home').classList.toggle('in', !!group);
+  $('home').classList.toggle('in', !!group); $('cloth').classList.toggle('n3', !!group && group.acts.length === 3);
   $('cloth').innerHTML = group ? group.acts.map(act).map(patch).join('') : SETS.map(setCard).join('');
   showSettings(); Sound.hush(); view('home'); Reward.garden($('band'), { size: .125 }); arm();
 }
@@ -117,7 +117,6 @@ const HORN = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 18h9l13-11
 const cover = () => `<div class="cover" style="background-image:url(${Reward.sheet})"></div>`;
 
 const CHECK = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 25l10 10 19-22" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const NOTE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 36V11l22-5v24" fill="none" stroke="#7a3510" stroke-width="4.5" stroke-linejoin="round"/><ellipse cx="12" cy="37" rx="7" ry="5.4" fill="#7a3510"/><ellipse cx="34" cy="31" rx="7" ry="5.4" fill="#7a3510"/></svg>';
 const PLUS = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 9v30M9 24h30" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg>';
 const fig = (id, t) => `<figure><img src="${src(id)}" alt=""><figcaption>${t || nm(id)}</figcaption></figure>`;
 const trayOf = ids => `<div class="tray n${ids.length}" id="tray">${ids.map(id => fig(id)).join('')}${cover()}</div>`;
@@ -188,9 +187,6 @@ const PREP = {
       return { all: true, read: true, steps: [{ ask: `${q.mean} 어떤 속담일까요?`, title: '이런 뜻을 가진 속담은 무엇일까요?', ok: all(q), no: no.map(all), done: `${q.head} ${q.tail}.` }], solve() {}, draw: () => say(q.mean) }; }
     return { read: lv < 4, steps: [{ ask: `${q.head}. 그다음은 무엇일까요?`, title: '속담을 이어 보세요. 그다음은 무엇일까요?', ok: word(q.tail), no: q.wrong.map(x => word(x)), done: `${q.head} ${q.tail}.` }], solve() { ok = true; },
       draw: () => say(ok ? `${q.head}<br><b>${q.tail}</b>` : `${q.head}<br><u>${'&emsp;'.repeat(5)}</u>`) }; },
-  song(q, lv) { const s = SONGS[q.key], card = k => lv > 3 ? word(SONGS[k].title) : { key: k, html: `<img class="${PIC[SONGS[k].pic] ? '' : 'pic'}" src="${src(SONGS[k].pic)}" alt="">`, name: SONGS[k].title };
-    return { tune: [q.key, lv > 4 ? 'half' : ''], steps: [{ ask: lv > 4 ? '앞부분만 들려 드려요. 무슨 노래일까요?' : '무슨 노래일까요?', ok: card(q.key), no: shuffle(Object.keys(SONGS).filter(k => k !== q.key)).slice(0, 5).map(card), done: `${s.title}.` }], solve() {},
-      draw: () => `<button class="horn" id="horn" aria-label="노래 다시 듣기">${NOTE}<b>다시 듣기</b></button>` }; },
   riddle(q, lv) { const say = q.say.replace(/\s*무엇일까요\?$/, '');
     if (lv > 3) return { steps: [{ ask: q.say, title: '무엇일까요?', ok: pick(q.ans), no: q.near.map(pick), done: q.after }], solve() {}, draw: () => `<div class="say"><p>${say.replace(/([.,]) /g, '$1<br>')}</p></div>` };
     const f = foes(q.ans, q.avoid); return { steps: [{ ask: q.say, title: '알맞은 것을 골라 보세요.', ok: pick(q.ans), no: f.map(pick), done: q.after }], solve() {}, draw: () => `<div class="say"><p>${q.say.replace(/([.]) /g, '$1<br>')}</p></div>` }; },
@@ -301,7 +297,7 @@ function deal() {
   let cards = oks.map((c, i) => ({ ...c, ok: true, at: i })).concat(no); cards = shuffle(cards);
   if (P.sorted) cards.sort((a, b) => parseInt(a.word) - parseInt(b.word));
   if (s.order && !P.boxes) while (cards.every((c, i) => c.at === i)) cards = shuffle(cards);
-  const box = $('choices'), lines = cards.some(c => c.word) && (R.a.id === 'proverb' || R.a.id === 'song'), [nl, np] = shape(cards.length, P, lines), n = cards.length;
+  const box = $('choices'), lines = cards.some(c => c.word) && R.a.id === 'proverb', [nl, np] = shape(cards.length, P, lines), n = cards.length;
   box.className = [lines ? 'lines' : '', nl < n ? 'rowsL' : '', np < n ? 'rowsP' : '', P.boxes ? 'boxes' : '', n > 7 ? 'many' : ''].join(' ');
   box.style.cssText = `--nl:${nl};--np:${np};--rl:${Math.ceil(n / nl)};--rp:${Math.ceil(n / np)};--len:${Math.max(4, ...cards.map(c => c.len || (c.word || '').length))}`;
   // data-ok: 지금 만지면 맞는 카드, data-keep: 나중에 맞는 카드
@@ -313,16 +309,17 @@ function step() {
   if (P.board) { P.board.start($('choices')); aim(); } else if (!P.boxes) deal(); else $('choices').querySelectorAll('.card').forEach(c => { c.style.animationDelay = ''; });
   R.ask = s.ask; busy = false; const k = token, mine = turn, demo = R.i === 0 && R.s === 0;
   idle(demo);
-  ask(s.ask, () => { if (k !== token || busy || mine !== turn) return; if (P.snds || P.tune) idle(demo, hear()); else if (P.read && R.s === 0) idle(demo, readOut()); }, s.title);
+  const go = () => { if (k !== token || busy || mine !== turn) return; if (P.snds) idle(demo, hear()); else if (P.read && R.s === 0) idle(demo, readOut()); };
+  if (P.snds && R.heard === s.ask) { $('ptext').textContent = s.ask; H.push(setTimeout(go, 500)); } else ask(s.ask, go, s.title);   // 소리 문제는 처음에만 말로 묻고, 다음부터는 바로 들려준다
+  R.heard = s.ask;
 }
 const nowAsk = () => R.ask;
 
-/* 듣는 놀이: 녹음한 소리, 노래 가락 */
+/* 듣는 놀이: 녹음한 소리 */
 let H = [], turn = 0;                              // turn: 손을 대면 올라가서, 읽어 주던 말을 멈춘다
 const hushHear = () => { turn++; H.forEach(clearTimeout); H = []; Sound.stop(); const h = $('horn'); if (h) h.classList.remove('on'); document.querySelectorAll('.card.read').forEach(c => c.classList.remove('read')); };
 function hear() {
   const h = $('horn'), P = R.P; if (!h) return 0; hushHear(); h.classList.add('on'); const k = token, mine = turn, off = () => k === token && mine === turn && h.classList.remove('on');
-  if (P.tune) { const ms = Sound.tune(...P.tune); H.push(setTimeout(off, ms || 1200)); return ms; }
   let at = 0;
   P.snds.forEach(x => { const go = () => Sound.real(x.ans, () => Sound.say(`${x.word}, ${x.word}!`)); if (at) H.push(setTimeout(go, at)); else go(); at += (Sound.on ? SND[x.ans][0] : 1200) + 700; });   // 녹음을 못 트는 기기에서만 흉내말을 읽어 준다
   H.push(setTimeout(off, at - 700)); return at - 700;
@@ -341,7 +338,7 @@ function idle(demo, wait = 0) {
   const alive = f => () => { if (k === token && R && !busy && R.s + ':' + R.i + ':' + R.got === mark) f(); }, at = (f, ms) => T.push(setTimeout(alive(f), ms + wait));
   clearT();
   if (demo && R.lv < 4) at(() => glow(true), 3000);
-  at(() => { if (P.snds || P.tune) hear(); else Sound.say(nowAsk()); const t = P.boxes ? $('choices') : $('tray'); if (t) { t.classList.add('peek'); T.push(setTimeout(() => t.classList.remove('peek'), 1800)); } }, 9000 * m);
+  at(() => { if (P.snds) hear(); else Sound.say(nowAsk()); const t = P.boxes ? $('choices') : $('tray'); if (t) { t.classList.add('peek'); T.push(setTimeout(() => t.classList.remove('peek'), 1800)); } }, 9000 * m);
   at(() => glow(demo && R.lv < 4), 15000 * m);
   at(hand, 20000 * m);
   if (!P.board) at(() => document.querySelectorAll('.card:not([data-ok]):not([data-keep]):not(.got)').forEach(c => c.classList.add('gone')), 34000 * m);
@@ -444,12 +441,17 @@ $('play').addEventListener('pointerdown', e => {
   if (e.target.closest('.back')) return; e.preventDefault(); Sound.init();
   if (e.target.closest('#horn')) { if (!busy) idle(false, hear()); return; }
   if (e.target.closest('#prompt')) { if (!busy && R) { hushHear(); Sound.say(nowAsk()); idle(); } return; }
+  if (laid && laid.drive) {
+    if (busy || !e.target.closest('#choices')) return; const g = laid; $('hand').getAnimations().forEach(a => a.cancel()); hushHear(); Sound.hush(); Sound.play('tap'); box.querySelectorAll('.hint').forEach(x => x.classList.remove('hint')); idle();
+    g.drive(e, { moved: () => { if (g === laid && !busy) idle(); }, rest: () => { if (g === laid && !busy) { aim(); idle(); } }, arrive: c => { if (g === laid && !busy) tapBoard(c, { k: 'ok', say: '도착했어요', card: c, full: true }); } });
+    return;
+  }
   let c = e.target.closest('.card');
   if (!c) { let best = 46; box.querySelectorAll('.card').forEach(k => { const b = k.getBoundingClientRect(), d = Math.hypot(Math.max(b.left - e.clientX, 0, e.clientX - b.right), Math.max(b.top - e.clientY, 0, e.clientY - b.bottom)); if (d < best) { best = d; c = k; } }); }
   if (c && !busy && laid && laid.drag && c.classList.contains('tile')) hold(c, e); else if (c) touch(c);
   if (laid && laid.glides) glide(e);
 });
-// 손가락을 떼지 않고 죽 지나가도 차례로 만진 것으로 친다(숫자 잇기, 길 찾기)
+// 손가락을 떼지 않고 죽 지나가도 차례로 만진 것으로 친다(숫자 잇기)
 function glide(e) {
   const g = laid, id = e.pointerId, move = v => { if (v.pointerId !== id || laid !== g || busy) return; const x = document.elementsFromPoint(v.clientX, v.clientY).find(n => n.classList && n.classList.contains('card')); if (x && g.glides(x)) touch(x); };
   const end = v => { if (v.pointerId !== id) return; removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); };

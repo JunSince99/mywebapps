@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>어르신 놀이</title>
-<meta name="claude:search" content="어르신이 태블릿에서 맞는 그림을 만지기만 하면 되는 인지활동 놀이 모음. 속담 잇기, 노래 맞히기, 사진 퍼즐, 틀린 그림 찾기, 숫자 잇기, 길 찾기, 짝 찾기, 음식 만들기, 장보기, 시계 보기 등 모양 끼우기, 조각 그림 등 24가지 놀이 800여 문제가 있고, 음성 안내와 자동 도움, 쉽게·보통·어렵게와 저절로 맞춰지는 5단계 난이도가 있다. 실제 물건과 한국 풍경 사진, 실제 녹음한 동물·생활 소리를 쓰고, 맞힐 때마다 꽃이 피고 한 판이 끝나면 화면이 꽃밭으로 가득 찬다. 인지훈련 게임, 두뇌 퍼즐.">
+<meta name="claude:search" content="어르신이 태블릿에서 맞는 그림을 만지기만 하면 되는 인지활동 놀이 모음. 속담 잇기, 사진 퍼즐, 틀린 그림 찾기, 숫자 잇기, 길 찾기, 짝 찾기, 음식 만들기, 장보기, 시계 보기 등 모양 끼우기, 조각 그림 등 23가지 놀이 800여 문제가 있고, 음성 안내와 자동 도움, 쉽게·보통·어렵게와 저절로 맞춰지는 5단계 난이도가 있다. 실제 물건과 한국 풍경 사진, 실제 녹음한 동물·생활 소리를 쓰고, 맞힐 때마다 꽃이 피고 한 판이 끝나면 화면이 꽃밭으로 가득 찬다. 인지훈련 게임, 두뇌 퍼즐.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="color-scheme" content="light only">
 <link rel="preload" href="art/pretendard.woff2" as="font" type="font/woff2" crossorigin>
@@ -46,11 +46,11 @@ img{display:block;max-width:100%;-webkit-user-drag:none;pointer-events:none}
 #home.in #mix{display:none}#mix{margin-left:auto}
 .lvl{display:flex;align-items:center;gap:14px}.lvl>b{font-size:20px;font-weight:800;color:#1d4a28}.lvl em{font-style:normal;font-size:18px;color:#3f5a45;font-weight:600}
 .seg{display:flex;background:#fff;border-radius:12px;padding:4px;gap:2px}.seg button{min-width:52px;min-height:52px;padding:0 14px;border-radius:9px;font-weight:800;font-size:21px}.seg [aria-pressed=true]{background:#1d5a2c;color:#fff}
-#home:not(.in) .cloth{grid-template-columns:repeat(3,minmax(0,1fr))}.set span{display:grid;grid-template:1fr 1fr/1fr 1fr;gap:6px 14px;margin:12px 16px}.set i{font-style:normal;position:relative;min-height:0}.set b{font-size:clamp(24px,3vw,38px)}
+#home:not(.in) .cloth{grid-template-columns:repeat(3,minmax(0,1fr))}.set span{display:grid;grid-template:1fr 1fr/1fr 1fr;gap:6px 14px;margin:12px 16px}.cloth.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.set.n3 span{grid-template-columns:repeat(4,1fr)}.set.n3 i{grid-column:span 2}.set.n3 i:last-child{grid-column:2/span 2}.set i{font-style:normal;position:relative;min-height:0}.set b{font-size:clamp(24px,3vw,38px)}
 .patch img.pic{border-radius:12px;object-fit:cover}
 @media(max-height:700px){#band{height:calc(clamp(50px,var(--vh)*13,84px) + var(--st))}.bar{padding-top:8px}.bar .btn{min-height:48px}.bar .seg button{min-height:44px}#band .pill{min-height:50px}}
 @media(max-height:480px){#band .pill{min-height:42px;font-size:17px}#band h1{font-size:24px}.cloth{gap:8px}.patch{border-radius:14px}.patch span{margin:5px}.set span{margin:5px 12px;gap:3px 12px}.patch b,.set b{font-size:19px;padding:.21em .3em}.bar{padding-top:6px;padding-bottom:max(6px,var(--sb))}.bar .seg{padding:2px}.bar .seg button{min-height:38px;font-size:18px}.bar .btn{min-height:42px;font-size:18px}}
-@media(max-width:760px),(orientation:portrait){.cloth,#home:not(.in) .cloth{grid-template-columns:repeat(2,minmax(0,1fr))}.patch b{font-size:clamp(20px,3.6vw,32px)}}
+@media(max-width:760px),(orientation:portrait){.cloth,#home:not(.in) .cloth{grid-template-columns:repeat(2,minmax(0,1fr))}#home .cloth.n3{grid-template-columns:minmax(0,1fr)}.patch b{font-size:clamp(20px,3.6vw,32px)}}
 @media(max-width:900px){.bar .lvl em{display:none}}
 @media(max-width:760px){.bar .lvl{width:100%}.bar .seg{flex:1}.bar .seg button{flex:1;min-width:0;padding:0 4px;font-size:18px}#mix{width:100%}#band .pill,.pill.dark{font-size:0;gap:0;padding:0;width:56px}#band h1{font-size:28px}}
 </style>
@@ -93,7 +93,7 @@ img{display:block;max-width:100%;-webkit-user-drag:none;pointer-events:none}
 .heap{height:90%;width:90%;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:2% 3%}.heap img{flex:none;width:calc((99.9% - 3%*(var(--w) - 1))/var(--w));height:calc((99.9% - 2%*(var(--h) - 1))/var(--h));object-fit:contain}
 .card.hint{animation:hint 1.3s ease-in-out infinite}
 @keyframes hint{0%,100%{box-shadow:0 0 0 6px var(--glow)}50%{box-shadow:0 0 0 14px var(--glow),0 0 50px 10px #f7931d99;transform:scale(1.035)}}
-#hand{position:fixed;z-index:9;width:clamp(90px,calc(var(--vh)*15),150px);left:0;top:0;opacity:0;pointer-events:none;filter:drop-shadow(0 6px 8px #0006)}
+#hand{position:fixed;z-index:9;width:clamp(90px,calc(var(--vh)*15),150px);left:0;top:0;opacity:0;pointer-events:none;will-change:transform}
 .fly{position:fixed;z-index:8;pointer-events:none;object-fit:contain}
 #play.solved #choices .card:not(.pick):not(.got){opacity:.25}
 
@@ -101,7 +101,7 @@ img{display:block;max-width:100%;-webkit-user-drag:none;pointer-events:none}
 .flip .card.got{animation:pop .5s ease}@keyframes pop{40%{transform:scale(1.07)}}
 /* 색과 모양 */
 .patch svg{position:absolute;inset:0;width:100%;height:100%}
-.pcs .felt,.copy .felt{background:none;box-shadow:none}.pcs .puz{width:min(52cqw,94cqh*var(--ar))}.peg .felt{background:none;box-shadow:0 8px 0 #0003;border-radius:14px}
+.pcs .puz,.copy .puz{background:none;box-shadow:none}.pcs .puz{width:min(52cqw,94cqh*var(--ar))}.peg .puz{background:none;box-shadow:0 8px 0 #0003;border-radius:14px}
 #play .peg .spot:not(.in) path{fill:#5d3a17;stroke:#3f2710;stroke-width:3;stroke-dasharray:none}
 #play .pcs .spot:not(.in) path,#play .copy .spot:not(.in) path{fill:#fff2;stroke:#ffffffb8;stroke-width:2.5}#play .pcs .spot[data-p] path[style]{stroke-width:4;fill:#ffffff2b}
 .copy .bits{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:0;gap:1.4cqw}.copy .model{flex:0 0 60%;flex-direction:column;align-items:center;color:#fff;font-weight:800;font-size:clamp(18px,calc(var(--vh)*3),28px)}.copy .model svg{flex:1;min-height:0;width:100%}.copy .puz{width:min(52cqw,92cqh*var(--ar))}
@@ -120,21 +120,20 @@ img{display:block;max-width:100%;-webkit-user-drag:none;pointer-events:none}
 #play.big #choices.flip{grid-template-columns:repeat(var(--fl),minmax(0,1fr))}.f4{--fl:2;--fp:2}.f6{--fl:3;--fp:2}.f8{--fl:4;--fp:2}.f12{--fl:4;--fp:3}.f16{--fl:4;--fp:4}
 .flip .card{padding:8px}.flip .card.got{box-shadow:0 0 0 6px #8fd07c}.flip .lid{transition-duration:.45s}.show .lid,.up .lid{transform:translateY(-103%)}
 #play.big #choices.pz{display:flex;justify-content:center;align-items:center;gap:2.5%;container-type:size}
-.puz{position:relative;flex:none;width:min(58cqw,100cqh*var(--ar));aspect-ratio:var(--ar)}.felt{position:absolute;inset:0;width:100%;height:100%;overflow:visible;background:#fff3;border-radius:6px;box-shadow:0 0 0 6px #ffffff59}
+.puz{position:relative;flex:none;width:min(58cqw,100cqh*var(--ar));aspect-ratio:var(--ar);background:#fff3;border-radius:6px;box-shadow:0 0 0 6px #ffffff59}.felt{position:absolute}
 .spot:not(.in) path{fill:#0000;stroke:#ffffff8c;stroke-width:1.4;stroke-dasharray:5 4}.faint{opacity:.34;filter:grayscale(.5)}
 
 .puz .whole{position:absolute;inset:0;width:100%;height:100%;border-radius:6px;opacity:0}.full .puz .whole{opacity:1!important;transition:opacity .6s}
 .side{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;gap:2cqh}.model{margin:0;flex:0 0 26%;min-height:0;display:flex;justify-content:center}.model img{height:100%;border-radius:8px;border:4px solid #fff}.model svg{height:100%;max-width:100%}
 .bits{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--bl),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:5cqh 3.4cqw;padding:2cqh 2cqw}.s1{--bl:1;--bp:1}.s2{--bl:1;--bp:2}.s3{--bl:1;--bp:3}.s4{--bl:2;--bp:4}.s6{--bl:2;--bp:3}.s9{--bl:3;--bp:3}.s12{--bl:3;--bp:4}
-#play .card.tile{padding:0;background:none;box-shadow:none;border-radius:14px}.tile svg{overflow:visible;flex:none;filter:drop-shadow(0 4px 5px #0007)}#play .card.tile.hint{box-shadow:none;animation:none}.tile.hint svg{animation:lift 1.2s ease-in-out infinite}@keyframes lift{50%{transform:scale(1.1);filter:drop-shadow(0 0 12px #ffd24a) drop-shadow(0 0 5px #ffd24a)}}
-.tile.held{z-index:9}.tile.held svg{filter:drop-shadow(0 14px 14px #0008)}.tile.gone0{visibility:hidden}.bitfly svg{display:block;width:100%;overflow:visible;filter:drop-shadow(0 6px 8px #0007)}
+#play .card.tile{padding:0;background:none;box-shadow:none;border-radius:14px}.tile svg{flex:none;will-change:transform}#play .card.tile.hint{box-shadow:none;animation:none}.tile.hint svg{animation:lift 1.2s ease-in-out infinite}@keyframes lift{50%{transform:scale(1.14)}}
+.tile.held{z-index:9}.tile.gone0{visibility:hidden}.bitfly{will-change:transform}.bitfly svg{display:block}
 #play.big #choices.dots,#play.big #choices.maze{display:grid;grid-template-columns:none;place-items:center;container-type:size}#play.big #choices.dots{background:#fff;border-radius:20px}
 .sheet9{position:relative;width:min(86cqw,84cqh*var(--r));aspect-ratio:var(--r);--d:clamp(40px,min(8.6cqw,11.5cqh),76px)}.sheet9 svg,.sheet9 .hid{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.sheet9 .hid{object-fit:fill;opacity:0;transition:opacity .9s}.full .sheet9 .hid{opacity:1}.sheet9 polyline{stroke:#c4160d;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
 #play .card.dot{position:absolute;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);padding:0;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #5b3a7a,0 3px 8px #0004;color:#2b1b3a;font-weight:800;font-size:calc(var(--d)*.56);line-height:1;justify-content:center}#play .dot.got{background:#5b3a7a;color:#fff}#play .dot.now,#play .dot.hint{background:#ff8a00;color:#fff;z-index:3;animation:dot 1.15s ease-in-out infinite}@keyframes dot{50%{transform:scale(1.32);box-shadow:0 0 0 4px #fff,0 0 0 18px #ff8a0077}}.full .dot{opacity:0;transition:opacity .5s}
 .field{position:relative;width:min(100cqw,100cqh*var(--c)/var(--r));aspect-ratio:var(--c)/var(--r);background:#3f7d3a;border-radius:26px;box-shadow:inset 0 0 0 8px #2c5f2a}.field svg{position:absolute;inset:0;width:100%;height:100%}
-.bud{position:absolute;width:calc(30%/var(--c));aspect-ratio:1;object-fit:contain;transform:translate(-50%,-50%)}
 #play .card.way{position:absolute;width:calc(100%/var(--c));height:calc(100%/var(--r));padding:0;border-radius:50%;background:none;box-shadow:none;animation:none;opacity:1;z-index:2}#play .way.hint::after{content:"";position:absolute;inset:24%;border-radius:50%;background:#ffd24acc;animation:dot 1.2s ease-in-out infinite}
-.runner,.goal{position:absolute;width:calc(64%/var(--c));height:calc(64%/var(--r));transform:translate(-50%,-50%);z-index:3;pointer-events:none;filter:drop-shadow(0 3px 4px #0006)}.runner{transition:left .3s,top .3s;z-index:4}.runner img,.goal img{width:100%;height:100%;object-fit:contain}.goal img{animation:lift2 1.6s ease-in-out infinite}@keyframes lift2{50%{transform:scale(1.12)}}
+.runner,.goal{position:absolute;width:calc(64%/var(--c));height:calc(64%/var(--r));transform:translate(-50%,-50%);z-index:3;pointer-events:none}.runner{left:0;top:0;z-index:4;width:calc(74%/var(--c));height:calc(74%/var(--r));will-change:transform}.field canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}#choices.maze{touch-action:none}.runner img,.goal img{width:100%;height:100%;object-fit:contain}.goal img{animation:lift2 1.6s ease-in-out infinite}@keyframes lift2{50%{transform:scale(1.12)}}
 #play.big #choices.diff{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:2.4%;align-items:center}
 .shelf{height:100%;display:grid;grid-template:repeat(var(--r),minmax(0,1fr))/repeat(var(--c),minmax(0,1fr));background:#f4e6cb;border:10px solid #8f5a2b;border-radius:10px;box-shadow:0 6px 0 #0003,inset 0 0 26px #a7743f66}.r1 .shelf{height:62%}.r2 .shelf{height:88%}
 #play .card.item{padding:10% 7% 0;border-radius:0;background:none;box-shadow:none;border-bottom:clamp(9px,calc(var(--vh)*1.8),16px) solid #a56a35;animation:none}#play .card.item.off,#play .card.item{transform:none}
@@ -221,7 +220,7 @@ img{display:block;max-width:100%;-webkit-user-drag:none;pointer-events:none}
 </style>
 <section id="src" class="view">
   <div class="top"><button class="back pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4l-8 8 8 8"/></svg>뒤로</button><h1>사진·소리 출처</h1></div>
-  <div class="sheet"><p>문제에 나오는 사진은 위키미디어 공용의 공개 사진을 자르거나 배경을 지워 썼습니다. 고친 사진은 원본과 같은 조건으로 쓸 수 있습니다. 손 그림은 Microsoft Fluent Emoji(MIT)입니다. 글꼴은 Pretendard(SIL Open Font License 1.1)입니다. 지폐 도안은 한국은행의 것이며 '보기' 표시를 넣어 화면 놀이에만 씁니다. 인쇄해서 쓰지 마세요.</p><ul id="credit"></ul><h2>꽃밭의 꽃</h2><p>플리커에 공개된 꽃 사진(CC BY 2.0)의 배경을 지워 썼습니다.</p><ul id="flowerCredit"></ul><h2>소리</h2><p>소리 놀이에는 실제로 녹음한 소리를 자르고 크기를 맞춰 썼습니다.</p><ul id="soundCredit"></ul><h2>노래</h2><p>노래 놀이의 가락은 저작권이 끝난 옛 노래를 앱이 그 자리에서 연주합니다. 전래 민요, 홍난파·문호월의 곡, 외국의 옛 노래이며 노랫말은 싣지 않았습니다.</p><h2>글씨</h2><p>장보기 가격표는 배달의민족 연성체(SIL Open Font License 1.1)에서 필요한 글자만 담아 썼습니다. 골판지는 직접 만든 그림입니다.</p></div>
+  <div class="sheet"><p>문제에 나오는 사진은 위키미디어 공용의 공개 사진을 자르거나 배경을 지워 썼습니다. 고친 사진은 원본과 같은 조건으로 쓸 수 있습니다. 손 그림은 Microsoft Fluent Emoji(MIT)입니다. 글꼴은 Pretendard(SIL Open Font License 1.1)입니다. 지폐 도안은 한국은행의 것이며 '보기' 표시를 넣어 화면 놀이에만 씁니다. 인쇄해서 쓰지 마세요.</p><ul id="credit"></ul><h2>꽃밭의 꽃</h2><p>플리커에 공개된 꽃 사진(CC BY 2.0)의 배경을 지워 썼습니다.</p><ul id="flowerCredit"></ul><h2>소리</h2><p>소리 놀이에는 실제로 녹음한 소리를 자르고 크기를 맞춰 썼습니다.</p><ul id="soundCredit"></ul><h2>글씨</h2><p>장보기 가격표는 배달의민족 연성체(SIL Open Font License 1.1)에서 필요한 글자만 담아 썼습니다. 골판지는 직접 만든 그림입니다.</p></div>
 </section>
 
 <style>
@@ -251,7 +250,6 @@ img{display:block;max-width:100%;-webkit-user-drag:none;pointer-events:none}
 <script src="pics.js"></script>
 <script src="words.js"></script>
 <script src="pairs.js"></script>
-<script src="songs.js"></script>
 <script src="content.js"></script>
 <script src="snds.js"></script>
 <script src="sound.js"></script>

@@ -227,7 +227,6 @@ const ACTS = [
 
   { id:'proverb', name:'속담 잇기', color:'#8a3b2f', perRound:5, items:PROVERBS },
 
-  { id:'song', name:'노래 맞히기', color:'#a3521a', perRound:4, items:Object.keys(SONGS).map(key => ({ key, ans:SONGS[key].pic })) },
 
   // items: 이럴 땐 무엇(1~3단계), hard: 수수께끼(4단계, 5단계)
   { id:'riddle', name:'수수께끼', color:'#6b4a1c', perRound:5, items:NEEDS, hard:[RIDDLES.filter(q => !q.hard), RIDDLES.filter(q => q.hard)] },
@@ -289,7 +288,7 @@ const LOPSIDED = 'rabbit duck teapot cat elephant rooster pig horse dog sheep co
 
 // 첫 화면의 묶음: 인지기능 검사에서 나누는 영역 이름을 따르고, 놀이가 주로 쓰는 능력에 맞춰 나눴다
 const SETS = [
-  { id:'talk', name:'언어능력', color:'#8a3b2f', acts:['proverb','song','sound','riddle'] },
+  { id:'talk', name:'언어능력', color:'#8a3b2f', acts:['proverb','sound','riddle'] },
   { id:'look', name:'주의력', color:'#1d5673', acts:['diff','all','dots','shadow'] },
   { id:'mind', name:'기억력', color:'#4a3f86', acts:['memory','where','flip','pair'] },
   { id:'shape', name:'공간지각력', color:'#a3521a', acts:['jig','peg','copy','pieces'] },

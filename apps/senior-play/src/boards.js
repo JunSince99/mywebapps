@@ -1,6 +1,6 @@
 // 퍼즐 놀이: 판이 다 찰 때까지 이어서 하는, 누구나 아는 놀이들. 한 번 만질 때마다 바로 결과가 보인다.
 // 판(board)이 갖추는 것: cls, html(), start(판 요소), want() → 지금 만지면 맞는 카드들, tap(카드) → {k:'pick'|'ok'|'no'|'none', say, card, full}
-// glides(카드): 손가락을 떼지 않고 지나가기만 해도 만진 것으로 칠 카드인가
+// glides(카드): 손가락을 떼지 않고 지나가기만 해도 만진 것으로 칠 카드인가 / drive(손길, …): 손가락을 줄곧 따라 움직이는 판(길 찾기)
 const Boards = h => {
   let serial = 0;                                  // 조각 모양 이름이 서로 겹치지 않게
   const { src, nm, shuffle, one, HAN, alike, josa } = h;
@@ -17,13 +17,16 @@ const Boards = h => {
   function fit(o) {
     const { W, H, holes } = o, uid = 'j' + (++serial), N = holes.length, placed = new Set(o.fixed || []), keys = [...new Set(holes.map(t => t.key).concat(o.extra || [], o.palette || []))];
     const next = () => holes.findIndex((_, i) => !placed.has(i)); let root, lead = next();
-    const tile = (k, tag) => { const [w, h] = o.size(k); return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${o.face(k, uid + tag)}</svg>`; };
+    // 조각 둘레에 여백 P를 두어, 튀어나온 꼭지와 테두리까지 그림 칸 안에 들어오게 한다. 칸 밖으로 나가면 아이패드에서 끌 때 잘리거나 자국이 남는다
+    const P = o.pad || 5, tile = (k, tag) => { const [w, h] = o.size(k); return `<svg viewBox="${-P} ${-P} ${w + 2 * P} ${h + 2 * P}" aria-hidden="true">${o.face(k, uid + tag)}</svg>`; };
+    const inner = (k, a) => { const [w] = o.size(k), z = a.width / (w + 2 * P); return { left: a.left + P * z, top: a.top + P * z, width: w * z }; };
     // 접시의 조각은 판에 놓일 크기 그대로 보여 주고, 접시보다 크면 그만큼만 줄인다
-    const scale = () => { const z = root.querySelector('.puz').getBoundingClientRect().width / W; slots.forEach((k, s) => { const e = slotEl(s); if (k === null || !e) return; const [w, h] = o.size(k), t = Math.min(z, e.clientWidth / w, e.clientHeight / h), v = e.querySelector('svg'); v.style.width = w * t + 'px'; v.style.height = h * t + 'px'; }); };
+    const scale = () => { const z = root.querySelector('.puz').getBoundingClientRect().width / W; slots.forEach((k, s) => { const e = slotEl(s); if (k === null || !e) return; const [w, h] = o.size(k), t = Math.min(z, e.clientWidth / w, e.clientHeight / h), v = e.querySelector('svg'); v.style.width = (w + 2 * P) * t + 'px'; v.style.height = (h + 2 * P) * t + 'px'; v.style.margin = -P * t + 'px'; }); };
     let bank = shuffle(holes.filter((_, i) => !placed.has(i)).map(t => t.key).concat(o.extra || [])), slots = [];
     // 빈 접시를 채운다. 지금 필요한 조각은 언제나 보이게 한다
     const refill = s => { const k = lead < 0 ? null : holes[lead].key, i = k !== null && !slots.includes(k) ? bank.indexOf(k) : 0; slots[s] = bank.length ? bank.splice(Math.max(0, i), 1)[0] : null; };
     if (o.palette) slots = o.palette.slice(); else { slots = Array(Math.min(o.show, bank.length)).fill(null); slots.forEach((_, s) => refill(s)); slots = shuffle(slots); }
+    const M = Math.max(W, H) * .07;                // 판 둘레 여백: 가장자리 자리의 불빛과 별빛이 잘리지 않게
     const slotEl = s => root.querySelector(`[data-i="${s}"]`), n = slots.length;
     // 지금 채울 자리: 맨 위에 불빛을 얹어 켜졌다 꺼졌다 하고, 둘레에서 별빛이 반짝인다
     const twinkle = () => { const g = root.querySelector('.glint'); if (+g.dataset.p === lead) return; g.dataset.p = lead; if (lead < 0) { g.innerHTML = ''; return; }
@@ -31,8 +34,8 @@ const Boards = h => {
       g.innerHTML = `<path class="lamp" d="${o.hole(lead)}"/>` + [[.04, .06, 1], [.97, .2, .75], [.9, .97, 1.1], [.08, .88, .7]].map(([x, y, s], i) => `<g transform="translate(${t.x + t.w * x} ${t.y + t.h * y}) scale(${z * s})"><path class="spark" d="${ray}" style="animation-delay:${i * .28}s"/></g>`).join(''); };
     const paint = () => { twinkle(); root.querySelectorAll('.spot').forEach(e => { const i = +e.dataset.p, t = holes[i]; e.classList.toggle('now', i === lead); if (placed.has(i) && !e.dataset.done) { e.dataset.done = 1; e.classList.add('in'); e.innerHTML = `<g transform="translate(${t.x} ${t.y})">${o.face(t.key, uid + 'b' + i)}</g>`; } if (o.mirror) root.querySelectorAll('.echo').forEach(x => x.classList.toggle('now', +x.dataset.p === lead)); }); };
     const put = (s, i, from) => {
-      const k = slots[s], t = holes[i], e = slotEl(s), a = from || e.querySelector('svg').getBoundingClientRect(), b0 = root.querySelector('.puz').getBoundingClientRect(), z = b0.width / W, b = { left: b0.left + t.x * z, top: b0.top + t.y * z, width: t.w * z };
-      const fly = document.createElement('div'), [w, h] = o.size(k); fly.className = 'fly bitfly'; fly.innerHTML = `<svg viewBox="0 0 ${w} ${h}">${o.face(k, uid + 'f')}</svg>`; Object.assign(fly.style, { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px' }); document.body.append(fly);
+      const k = slots[s], t = holes[i], e = slotEl(s), a = inner(k, from || e.querySelector('svg').getBoundingClientRect()), b0 = root.querySelector('.puz').getBoundingClientRect(), z = b0.width / W, b = { left: b0.left + t.x * z, top: b0.top + t.y * z, width: t.w * z };
+      const fly = document.createElement('div'), [w, h] = o.size(k); fly.className = 'fly bitfly'; fly.innerHTML = `<svg viewBox="${-P} ${-P} ${w + 2 * P} ${h + 2 * P}" style="width:${(w + 2 * P) / w * 100}%;margin:${-P / w * 100}% 0 0 ${-P / w * 100}%">${o.face(k, uid + 'f')}</svg>`; Object.assign(fly.style, { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px' }); document.body.append(fly);
       placed.add(i); lead = next(); if (!o.palette) { slots[s] = null; e.classList.add('gone0'); refill(s); if (slots[s] !== null) { e.innerHTML = tile(slots[s], 't' + s + '-' + placed.size); e.classList.remove('gone0'); scale(); } }
       const land = () => { fly.remove(); if (root.isConnected) paint(); }, go = fly.animate([{ transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width})` }, { transform: 'none' }], { duration: 440, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'both' }); go.onfinish = land; go.oncancel = land;
       root.querySelectorAll('.spot.now').forEach(x => x.classList.remove('now')); { const g = root.querySelector('.glint'); g.innerHTML = ''; g.dataset.p = ''; } const full = lead < 0; return { k: 'ok', say: full ? '' : o.name ? o.name(k) : '딱 맞아요', card: e, full };
@@ -41,7 +44,7 @@ const Boards = h => {
     const no = (k, e) => ({ k: 'no', say: o.name ? `${o.name(k)}, 여기는 아니에요` : '여기가 아니에요', card: e });
     return {
       cls: `pz s${n > 6 ? n > 9 ? 12 : 9 : n > 4 ? 6 : n} ${o.cls || ''}`, ask: o.ask, title: o.title, done: o.done, finalName: o.finalName, final: () => root.querySelector(o.whole ? '.whole' : '.felt'),
-      html: () => `<div class="puz" style="--ar:${W / H}"><svg class="felt" viewBox="0 0 ${W} ${H}" aria-hidden="true">${o.under || ''}${holes.map((_, i) => `<g class="spot" data-p="${i}"><path d="${o.hole(i)}" ${o.tint ? `style="stroke:${o.tint(i)}"` : ''}/></g>`).join('')}<g class="glint"></g></svg>${o.whole ? `<img class="whole" src="${o.whole}" alt="">` : ''}</div><div class="side">${o.side ? `<figure class="model">${o.side}</figure>` : ''}<div class="bits">${slots.map((k, s) => `<button class="card tile" data-i="${s}" aria-label="${o.name ? o.name(k) : '조각'}" style="animation-delay:${s * .05}s">${tile(k, 't' + s)}</button>`).join('')}</div></div>`,
+      html: () => `<div class="puz" style="--ar:${W / H}"><svg class="felt" viewBox="${-M} ${-M} ${W + 2 * M} ${H + 2 * M}" style="left:${-M / W * 100}%;top:${-M / H * 100}%;width:${(W + 2 * M) / W * 100}%;height:${(H + 2 * M) / H * 100}%" aria-hidden="true">${o.under || ''}${holes.map((_, i) => `<g class="spot" data-p="${i}"><path d="${o.hole(i)}" ${o.tint ? `style="stroke:${o.tint(i)}"` : ''}/></g>`).join('')}<g class="glint"></g></svg>${o.whole ? `<img class="whole" src="${o.whole}" alt="">` : ''}</div><div class="side">${o.side ? `<figure class="model">${o.side}</figure>` : ''}<div class="bits">${slots.map((k, s) => `<button class="card tile" data-i="${s}" aria-label="${o.name ? o.name(k) : '조각'}" style="animation-delay:${s * .05}s">${tile(k, 't' + s)}</button>`).join('')}</div></div>`,
       start(x) { root = x; paint(); scale(); }, resize: () => scale(), want: () => { const s = lead < 0 ? -1 : slots.indexOf(holes[lead].key); return s < 0 ? [] : [slotEl(s)]; },
       tap(e) { const s = +e.dataset.i, k = slots[s]; if (k === null) return { k: 'none' }; return k === holes[lead].key ? put(s, lead) : no(k, e); },
       drag: true, drop(e, x, y, rect) { const s = +e.dataset.i, k = slots[s], i = at(x, y); if (k === null || i < 0 || placed.has(i)) return { k: 'none' }; return holes[i].key === k ? put(s, i, rect) : no(k, e); }
@@ -79,7 +82,7 @@ const Boards = h => {
       // 조각 테두리: 이웃한 두 조각의 볼록과 오목이 꼭 맞물린다
       const way = (x0, y0, x1, y1, s) => { const L = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / L, uy = (y1 - y0) / L, P = (t, o) => `${(x0 + ux * L * .5 + ux * t * k + uy * o * k * s).toFixed(1)} ${(y0 + uy * L * .5 + uy * t * k - ux * o * k * s).toFixed(1)}`; return s ? `L${P(-.12, 0)}C${P(-.05, 0)} ${P(-.07, .04)} ${P(-.09, .07)}C${P(-.16, .2)} ${P(.16, .2)} ${P(.09, .07)}C${P(.07, .04)} ${P(.05, 0)} ${P(.12, 0)}L${x1} ${y1}` : `L${x1} ${y1}`; };
       const sign = (y, x) => (x + y) % 2 ? 1 : -1, path = i => { const x = i % c, y = i / c | 0, X = x * w, Y = y * hh; return `M${X} ${Y}` + way(X, Y, X + w, Y, y ? sign(y - 1, x) : 0) + way(X + w, Y, X + w, Y + hh, x < c - 1 ? sign(y, x) : 0) + way(X + w, Y + hh, X, Y + hh, y < r - 1 ? -sign(y, x) : 0) + way(X, Y + hh, X, Y, x ? -sign(y, x - 1) : 0) + 'Z'; };
-      return fit({ W, H, holes: Array.from({ length: c * r }, (_, i) => ({ x: i % c * w, y: (i / c | 0) * hh, w, h: hh, key: i })), hole: path, size: () => [w, hh], show: [2, 3, 6, 9, 12][lv - 1], whole: SCENE(pic), finalName: PLACES[pic],
+      return fit({ W, H, holes: Array.from({ length: c * r }, (_, i) => ({ x: i % c * w, y: (i / c | 0) * hh, w, h: hh, key: i })), hole: path, size: () => [w, hh], pad: k * .2 + 3, show: [2, 3, 6, 9, 12][lv - 1], whole: SCENE(pic), finalName: PLACES[pic],
         face: (i, id) => `<g transform="translate(${-(i % c) * w} ${-(i / c | 0) * hh})"><clipPath id="${id}"><path d="${path(i)}"/></clipPath><image href="${SCENE(pic)}" width="${W}" height="${H}" preserveAspectRatio="none" clip-path="url(#${id})"/><path d="${path(i)}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></g>`,
         under: ghost ? `<image class="faint" href="${SCENE(pic)}" width="${W}" height="${H}" preserveAspectRatio="none"/>` : '', side: ghost ? '' : `<img src="${SCENE(pic)}" alt="">`, ask: '반짝이는 빈칸에 들어갈 조각은 어느 것일까요?', done: `${PLACES[pic]}, 사진이 완성됐어요.` });
     },
@@ -157,26 +160,78 @@ const Boards = h => {
           e.classList.add('got'); at++; draw(); return at === N ? { k: 'ok', say: String(num(i)), card: e, full: true } : { k: 'pick', say: String(num(i)) }; } };
     },
 
-    // 길 찾기: 꽃밭 사이 길을 따라 데려다준다. 손가락으로 끌어도 되고, 갈 곳을 만져도 간다
+    // 길 찾기: 손가락을 대고 움직이면 길을 따라 부드럽게 따라온다. 갈 곳을 만지기만 해도 간다
     maze(q, lv) {
       const wide = innerWidth > innerHeight, size = [[3, 2], [4, 3], [5, 4], [7, 5], [9, 6]][lv - 1], [c, r] = wide ? size : [size[1], size[0]], N = c * r, link = Array.from({ length: N }, () => new Set()); let root;
       const near = i => [i % c ? i - 1 : -1, i % c < c - 1 ? i + 1 : -1, i - c, i + c].filter(x => x >= 0 && x < N);
       const seen = new Set([0]), stack = [0]; while (stack.length) { const i = stack[stack.length - 1], to = one(near(i).filter(x => !seen.has(x))); if (to === undefined) { stack.pop(); continue; } link[i].add(to); link[to].add(i); seen.add(to); stack.push(to); }
       const walk = (a, b) => { const from = { [a]: -1 }, Q = [a]; for (const i of Q) for (const x of link[i]) if (!(x in from)) { from[x] = i; Q.push(x); } if (b === undefined) return Q[Q.length - 1]; const out = []; for (let i = b; i !== -1; i = from[i]) out.unshift(i); return out; };
-      const start = walk(0), goal = walk(start); let pos = start, trail = [start];
-      const el = i => root.querySelector(`[data-i="${i}"]`), xy = i => [(i % c + .5) * 100, ((i / c | 0) + .5) * 100];
-      // 벽을 만나지 않고 곧장 갈 수 있으면 그 사이 칸들을 돌려준다
-      const straight = t => { const d = t - pos, step = t % c === pos % c ? Math.sign(d) * c : (t / c | 0) === (pos / c | 0) ? Math.sign(d) : 0; if (!step) return null; const out = []; for (let i = pos; i !== t; i += step) { if (!link[i].has(i + step)) return null; out.push(i + step); } return out; };
-      const paint = () => { const [x, y] = xy(pos), m = root.querySelector('.runner'); m.style.left = x / c + '%'; m.style.top = y / r + '%'; root.querySelector('.trail').setAttribute('points', trail.map(i => xy(i).join(',')).join(' ')); };
-      const road = []; link.forEach((s, i) => s.forEach(x => { if (x > i) road.push(`M${xy(i).join(' ')}L${xy(x).join(' ')}`); }));
-      const buds = []; for (let y = 1; y < r; y++) for (let x = 1; x < c; x++) buds.push(`<img class="bud" src="${FLOWERS[(x * 7 + y * 5) % FLOWERS.length]}" alt="" style="left:${x / c * 100}%;top:${y / r * 100}%">`);
+      const start = walk(0), goal = walk(start), el = i => root.querySelector(`[data-i="${i}"]`), X = i => i % c + .5, Y = i => (i / c | 0) + .5;   // 자리는 칸 하나를 1로 센다
+      // 지금 자리: at 칸에서 to 칸 쪽으로 t만큼 간 곳(칸 한가운데면 to는 -1)
+      let at = start, to = -1, t = 0, trail = [start], runner, line, field, wants = [], frame = 0, last = 0, hands = null, arrived = false;
+      const spot = (a, b, k) => b < 0 ? [X(a), Y(a)] : [X(a) + (X(b) - X(a)) * k, Y(a) + (Y(b) - Y(a)) * k];
+      const paint = () => {
+        const [x, y] = spot(at, to, t), w = field.clientWidth / c; runner.style.transform = `translate3d(${x * w}px,${y * w}px,0) translate(-50%,-50%)`;
+        line.setAttribute('points', (to >= 0 && to === trail[trail.length - 2] ? trail.slice(0, -1) : trail).map(i => [X(i), Y(i)]).concat([[x, y]]).map(p => p.map(v => (v * 100).toFixed(1)).join(',')).join(' '));
+      };
+      // 길 위에서 손가락과 가장 가까운 곳을 찾는다. 벽 너머로 건너뛰지 않도록, 지금 자리에서 길을 따라 가까운 곳만 본다
+      const REACH = 2.6;
+      function seek([fx, fy]) {
+        const far = (a, b, k) => { const [x, y] = spot(a, b, k); return Math.hypot(fx - x, fy - y); }, along = (a, b) => { const k = (fx - X(a)) * (X(b) - X(a)) + (fy - Y(a)) * (Y(b) - Y(a)); return k > .92 ? 1 : k < .08 ? 0 : k; };   // 칸 한가운데 가까이는 가운데로 친다
+        let best = { cost: far(at, to, t), len: 0, way: [] }; const put = (len, way, end) => { const cost = far(...end) + len * .1; if (cost < best.cost - .004) best = { cost, len, way }; };
+        const cost = { [at]: to < 0 ? 0 : t }, way = { [at]: to < 0 ? [] : [[at, to, 0]] }, Q = [at]; if (to >= 0) { cost[to] = 1 - t; way[to] = [[at, to, 1]]; Q.push(to); const k = along(at, to); put(Math.abs(k - t), [[at, to, k]], [at, to, k]); }
+        for (const i of Q) for (const x of link[i]) { if (to >= 0 && (i === at && x === to || i === to && x === at)) continue; const k = along(i, x); if (k > 0) put(cost[i] + k, way[i].concat([[i, x, k]]), [i, x, k]); if (!(x in cost) && cost[i] + 1 < REACH) { cost[x] = cost[i] + 1; way[x] = way[i].concat([[i, x, 1]]); Q.push(x); } }
+        return best;
+      }
+      const reach = i => { at = i; to = -1; t = 0; const old = trail.indexOf(i); if (old >= 0) trail.length = old + 1; else trail.push(i); };
+      // 정해진 길을 dist만큼 나아간다
+      function go(way, dist) {
+        for (const [a, b, k] of way) {
+          if (to < 0) { if (at !== a) return; to = b; t = 0; }
+          const flip = at !== a, end = flip ? 1 - k : k, d = end - t, m = Math.min(Math.abs(d), dist); t += Math.sign(d) * m; dist -= m;
+          if (t > .99) reach(to); else if (t < .01) reach(at);
+          if (at === goal && to < 0) return; if (dist <= 1e-6) return;
+        }
+      }
+      function tick(now) {
+        frame = 0; if (!root || !root.isConnected || !field.isConnected || arrived) return;
+        const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; const was = at; let plan = wants.length ? seek(wants[0]) : { len: 0, way: [] };
+        while (wants.length > 1 && plan.len < .25) { wants.shift(); plan = seek(wants[0]); }     // 손가락이 지나간 길을 차례로 따라간다
+        // 도착점에 거의 다 왔으면 저절로 들어간다
+        if (to >= 0 && (to === goal || at === goal)) { const k = to === goal ? 1 : 0, left = Math.abs(k - t); if (left < .45 && plan.len < left + .5) plan = { len: left, way: [[at, to, k]] }; }
+        // 손을 떼면 칸 사이에 어중간하게 서지 않고, 만진 칸이나 가까운 칸으로 들어가 선다
+        if (hands && hands.up && wants.length < 2 && plan.len <= .02 && to >= 0) { const [x, y] = wants[0], k = (y | 0) * c + (x | 0) === to || t >= .5 ? 1 : 0; hands.end = [at, to, k]; }
+        if (hands && hands.end) plan = to >= 0 ? { len: Math.abs(hands.end[2] - t), way: [hands.end] } : { len: 0, way: [] };
+        if (plan.len > .004) go(plan.way, Math.min(plan.len, Math.max(plan.len * (1 - Math.exp(-dt * 20)), dt * 1.2), dt * (18 + wants.length * 6)));
+        paint(); if (at !== was && hands) hands.moved();
+        if (at === goal && to < 0) { arrived = true; wants = []; const f = hands; hands = null; if (f) f.arrive(el(goal)); return; }
+        if (plan.len > .004 || wants.length > 1) frame = requestAnimationFrame(tick); else if (hands && hands.up) { const f = hands; hands = null; wants = []; f.rest(); }
+      }
+      const wake = () => { if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); } };
+      // 길과 꽃은 그림 한 장으로 그려 둔다. 움직일 때마다 다시 그리지 않아 매끄럽다
+      function ground() {
+        const cv = root.querySelector('canvas'), w = field.clientWidth, k = Math.min(2, devicePixelRatio || 1), u = w * k / c, g = cv.getContext('2d'); cv.width = Math.round(w * k); cv.height = Math.round(w * k * r / c);
+        g.lineCap = 'round'; g.lineWidth = u * .66; g.strokeStyle = '#f6e8c3'; g.beginPath(); link.forEach((s, i) => s.forEach(x => { if (x > i) { g.moveTo(X(i) * u, Y(i) * u); g.lineTo(X(x) * u, Y(x) * u); } })); g.stroke();
+        for (let y = 1; y < r; y++) for (let x = 1; x < c; x++) { const m = new Image(), src = FLOWERS[(x * 7 + y * 5) % FLOWERS.length]; m.onload = () => { const f = u * .3 / Math.max(m.naturalWidth, m.naturalHeight), a = m.naturalWidth * f, b = m.naturalHeight * f; g.drawImage(m, x * u - a / 2, y * u - b / 2, a, b); }; m.src = src; }
+      }
+      const straight = x => { if (x === at || to >= 0) return null; const d = x - at, step = x % c === at % c ? Math.sign(d) * c : (x / c | 0) === (at / c | 0) ? Math.sign(d) : 0; if (!step) return null; const out = []; for (let i = at; i !== x; i += step) { if (!link[i].has(i + step)) return null; out.push(i + step); } return out; };
       return { cls: 'maze', ask: `${q.say} 길을 따라가 보세요.`, done: q.after,
-        html: () => `<div class="field" style="--c:${c};--r:${r}"><svg viewBox="0 0 ${c * 100} ${r * 100}" aria-hidden="true"><path d="${road.join('')}" fill="none" stroke="#f6e8c3" stroke-width="66" stroke-linecap="round"/><polyline class="trail" fill="none" stroke="#f7931d" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 26"/></svg>${buds.join('')}${Array.from({ length: N }, (_, i) => `<button class="card way" data-i="${i}" style="left:${i % c / c * 100}%;top:${(i / c | 0) / r * 100}%"></button>`).join('')}<div class="goal" style="left:${xy(goal)[0] / c}%;top:${xy(goal)[1] / r}%">${img(q.to)}</div><div class="runner">${img(q.ans)}</div></div>`,
-        start(x) { root = x; paint(); }, glides: e => { const t = +e.dataset.i; return t !== pos && !!straight(t); }, final: () => root.querySelector('.goal img'), finalName: '',
-        want() { const way = walk(pos, goal); let t = way[1]; if (t === undefined) return []; for (const i of way.slice(2)) if (straight(i)) t = i; else break; return [el(t)]; },
-        tap(e) { const t = +e.dataset.i; if (t === pos) return { k: 'none' }; const go = straight(t); if (!go) return { k: 'no', calm: true, say: '길을 따라가 보세요', card: el(pos) };
-          for (const i of go) { const old = trail.indexOf(i); if (old >= 0) trail = trail.slice(0, old + 1); else trail.push(i); pos = i; if (i === goal) break; } paint();
-          return pos === goal ? { k: 'ok', say: '도착했어요', card: e, full: true } : { k: 'pick', say: '' }; } };
+        html: () => `<div class="field" style="--c:${c};--r:${r}"><canvas aria-hidden="true"></canvas><svg viewBox="0 0 ${c * 100} ${r * 100}" aria-hidden="true"><polyline class="trail" fill="none" stroke="#f7931d" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>${Array.from({ length: N }, (_, i) => `<button class="card way" data-i="${i}" style="left:${i % c / c * 100}%;top:${(i / c | 0) / r * 100}%"></button>`).join('')}<div class="goal" style="left:${X(goal) / c * 100}%;top:${Y(goal) / r * 100}%">${img(q.to)}</div><div class="runner">${img(q.ans)}</div></div>`,
+        start(x) { root = x; field = x.querySelector('.field'); runner = x.querySelector('.runner'); line = x.querySelector('.trail'); ground(); paint(); }, resize() { ground(); paint(); },
+        // 손가락(e)을 뗄 때까지 따라간다. f: moved() 한 칸 갔을 때, rest() 멈췄을 때, arrive(도착 칸)
+        drive(e, f) {
+          if (arrived) return; const id = e.pointerId, box = field.getBoundingClientRect(), u = box.width / c, put = v => { const p = [(v.clientX - box.left) / u, (v.clientY - box.top) / u], z = wants[wants.length - 1]; if (!z || wants.length < 2 || Math.hypot(p[0] - z[0], p[1] - z[1]) > .2) wants.push(p); else wants[wants.length - 1] = p; if (wants.length > 40) wants.shift(); };
+          wants = []; hands = { ...f, up: false, id }; put(e); wake(); const mine = hands;
+          const move = v => { if (v.pointerId !== id) return; if (hands !== mine) return off(); const all = v.getCoalescedEvents ? v.getCoalescedEvents() : []; (all.length ? all : [v]).forEach(put); wake(); };
+          const end = v => { if (v.pointerId !== id) return; off(); mine.up = true; if (hands === mine) wake(); };
+          const off = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); };
+          addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end);
+        },
+        final: () => root.querySelector('.goal img'), finalName: '',
+        want() { const way = walk(at, goal); let k = way[1]; if (k === undefined) return []; for (const i of way.slice(2)) if (straight(i)) k = i; else break; return [el(k)]; },
+        // 자판으로 고를 때: 곧은 길이면 그 칸까지 바로 간다
+        tap(e) { const x = +e.dataset.i; if (to >= 0) reach(t < .5 ? at : to); if (x === at) return { k: 'none' }; const way = straight(x); if (!way) return { k: 'no', calm: true, say: '길을 따라가 보세요', card: el(at) };
+          for (const i of way) { reach(i); if (i === goal) break; } paint(); arrived = at === goal; return arrived ? { k: 'ok', say: '도착했어요', card: e, full: true } : { k: 'pick', say: '' }; } };
     },
 
     // 틀린 그림 찾기: 똑같은 선반 두 개에서 다른 곳을 만진다

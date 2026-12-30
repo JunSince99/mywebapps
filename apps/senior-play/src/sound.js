@@ -1,14 +1,14 @@
 // 소리: 문제에 나오는 소리는 실제 녹음(snds.js), 딩동 같은 효과음은 그 자리에서 만든다. 말소리는 기기의 한국어 음성을 쓴다.
 const Sound = (() => {
-  let ctx, master, voice = null, on = true, playing = [];
+  let ctx, master, voice = null, on = true, playing = [], talked = 0;
   function init(c) {
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!c && !AC) return null;
-      ctx = c || new AC(); master = ctx.createGain(); master.gain.value = .8;
-      const comp = ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}   // 아이패드: 말소리와 녹음이 번갈아 나와도 소리 크기가 흔들리지 않게 한다
+      ctx = c || new AC(); master = ctx.createGain(); master.gain.value = .8; master.connect(ctx.destination);
     }
-    if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+    if (ctx.state !== 'running' && ctx.resume) { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); }
     return ctx;
   }
   const gainAt = (t, peak, attack, decay) => {
@@ -34,29 +34,31 @@ const Sound = (() => {
       const p = ctx.decodeAudioData(b.buffer, ok, no); if (p && p.catch) p.catch(no);
     }));
   }
+  // 말소리가 막 끝났으면 잠깐 기다린다. 아이패드는 말하는 동안 다른 소리를 줄였다가 끝난 뒤에야 되돌린다
   function real(name, fail) {
-    if (!on || !init()) return 0; const mine = ++turn;
-    load(name).then(b => { if (mine !== turn || !on) return; const s = ctx.createBufferSource(); s.buffer = b; s.connect(master); s.start(); playing.push(s); }).catch(() => { delete ready[name]; if (mine === turn && fail) fail(); });
-    return SND[name][0];
+    if (!on || !init()) return 0; const mine = ++turn, wait = Math.max(0, talked + 650 - Date.now());
+    Promise.all([load(name), new Promise(r => setTimeout(r, wait))]).then(([b]) => {
+      if (mine !== turn || !on) return; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.connect(g); g.connect(master); s.fade = g; s.start(ctx.currentTime + .03); playing.push(s);
+    }).catch(() => { delete ready[name]; if (mine === turn && fail) fail(); });
+    return SND[name][0] + wait;
   }
-  // 노래 가락(songs.js)을 악기 소리로 들려준다. part가 'half'면 첫 소절만
-  const tune = (key, part) => !on || !init() ? 0 : playSong(ctx, master, key, playing, part);
-  function stop() { turn++; const now = ctx ? ctx.currentTime : 0; playing.forEach(o => { try { o.stop(now); } catch (e) {} }); playing = []; }
+  // 도중에 멈출 때는 뚝 끊지 않고 짧게 줄인다
+  function stop() { turn++; const now = ctx ? ctx.currentTime : 0; playing.forEach(o => { try { if (o.fade) { o.fade.gain.setValueAtTime(1, now); o.fade.gain.linearRampToValueAtTime(0, now + .12); o.stop(now + .14); } else o.stop(now); } catch (e) {} }); playing = []; }
 
   const synth = window.speechSynthesis;
   const pick = () => { const v = synth ? synth.getVoices().filter(v => /^ko/i.test(v.lang)) : []; voice = v.find(x => /premium|enhanced|yuna|유나/i.test(x.name)) || v[0] || null; };
   if (synth) { pick(); try { synth.addEventListener('voiceschanged', pick); } catch (e) {} }
   // 말하기가 끝나면(또는 음성이 없으면 읽을 만한 시간이 지나면) then을 부른다
   function say(text, then) {
-    let called = false; const end = () => { if (!called) { called = true; then && then(); } };
+    let called = false; const end = () => { if (!called) { called = true; if (on && synth) talked = Date.now(); then && then(); } };
     const guess = 900 + text.length * 190;
     if (!on || !synth) { setTimeout(end, Math.min(guess, 1800)); return; }
     try {
       synth.cancel(); const u = new SpeechSynthesisUtterance(text);
       u.lang = 'ko-KR'; if (voice) u.voice = voice; u.rate = .85; u.onend = end; u.onerror = end;
-      synth.speak(u); setTimeout(end, guess + 800);
+      synth.speak(u); let more = 12; const late = () => { if (!called && synth.speaking && more--) setTimeout(late, 300); else end(); }; setTimeout(late, guess + 800);   // 아직 말하는 중이면 자르지 않고 기다린다
     } catch (e) { setTimeout(end, 1200); }
   }
   const hush = () => { stop(); try { synth && synth.cancel(); } catch (e) {} };
-  return { init, play, real, tune, load, stop, say, hush, make, set on(v) { on = v; if (!v) hush(); }, get on() { return on; }, get hasVoice() { return !!voice; } };
+  return { init, play, real, load, stop, say, hush, make, set on(v) { on = v; if (!v) hush(); }, get on() { return on; }, get hasVoice() { return !!voice; } };
 })();
