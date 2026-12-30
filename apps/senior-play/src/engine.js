@@ -310,8 +310,7 @@ function step() {
   R.ask = s.ask; busy = false; const k = token, mine = turn, demo = R.i === 0 && R.s === 0;
   idle(demo);
   const go = () => { if (k !== token || busy || mine !== turn) return; if (P.snds) idle(demo, hear()); else if (P.read && R.s === 0) idle(demo, readOut()); };
-  if (P.snds && R.heard === s.ask) { $('ptext').textContent = s.ask; H.push(setTimeout(go, 500)); } else ask(s.ask, go, s.title);   // 소리 문제는 처음에만 말로 묻고, 다음부터는 바로 들려준다
-  R.heard = s.ask;
+  ask(s.ask, go, s.title);
 }
 const nowAsk = () => R.ask;
 
