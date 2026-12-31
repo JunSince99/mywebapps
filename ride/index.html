@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>등원 맞이</title>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="등원 맞이">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1014" media="(prefers-color-scheme: dark)">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1">
+<style>
+/* Read in a dim garage, at arm's length, in a hurry: big type, one accent (blue) that only ever means 휠체어. */
+:root{color-scheme:light;
+  --bg:#fff;--fill:#f1f3f6;--fill2:#e3e6ec;--ink:#12151b;--ink2:#5a6170;--ink3:#8d94a3;--line:#e6e9ee;
+  --blue:#1257d6;--blue-bg:#e3edff;--on:#fff;--red:#c93a26;--green:#157a4e;--scrim:rgba(10,14,22,.45);
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  --top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px);--g:16px}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;
+  --bg:#0e1014;--fill:#1d2027;--fill2:#2c313b;--ink:#f3f5f8;--ink2:#a7aebd;--ink3:#7a8191;--line:#262a33;
+  --blue:#7fb0ff;--blue-bg:#15305f;--on:#0b1220;--red:#ff8a75;--green:#4fce97;--scrim:rgba(0,0,0,.6)}}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;background:var(--bg);overscroll-behavior:none}
+body{margin:0 auto;max-width:520px;padding:var(--top) var(--g) calc(24px + var(--bot));background:var(--bg);color:var(--ink);font:16px/1.4 var(--font);
+  -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;word-break:keep-all}
+body.lock{overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;text-align:left}
+button:focus-visible,label:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+h1,h2,h3,p{margin:0}svg{display:block;width:1em;height:1em;flex:none}
+.vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.sub{color:var(--ink2);font-size:15px}
+.btn{display:block;width:100%;padding:16px;border-radius:16px;background:var(--ink);color:var(--bg);font-size:18px;font-weight:700;text-align:center;cursor:pointer}
+.btn.alt,.btn.undo{background:var(--fill);color:var(--ink)}
+.btn:active{opacity:.75}
+.btn-s{display:flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:20px;background:var(--fill);font-size:15px;font-weight:600;white-space:nowrap}
+.ic{width:44px;height:44px;display:grid;place-items:center;font-size:24px;flex:none}
+
+/* home */
+.top{display:flex;align-items:center;padding:8px 0}
+.top h1{flex:1;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.legs{margin-right:auto;display:flex;padding:3px;border-radius:15px;background:var(--fill)}
+.legs button{height:38px;padding:0 15px;border-radius:12px;font-size:17px;font-weight:700;color:var(--ink2)}
+.legs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.top .ic{margin-right:-10px}
+.days{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:16px}
+.days button{height:42px;border-radius:12px;text-align:center;font-size:17px;font-weight:600;color:var(--ink2);position:relative}
+.days button.today::after{content:"오늘";position:absolute;left:0;right:0;bottom:1px;font-size:10px;font-weight:600;line-height:1}
+.days button.today{padding-bottom:9px}
+.days button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:16px}
+.sum span{display:block;color:var(--ink2);font-size:14px}
+.sum b{font-size:34px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.blue{color:var(--blue)}
+.abs{display:flex;align-items:center;gap:8px;width:100%;height:52px;padding:0 16px;margin-bottom:8px;border-radius:16px;border:1.5px solid var(--fill2);font-size:17px;font-weight:600}
+.abs em{margin-left:auto;font-style:normal;color:var(--ink2);font-size:15px}
+.abs:active{background:var(--fill)}
+.cars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.car{display:flex;flex-direction:column;padding:12px 14px;border-radius:18px;background:var(--fill);min-width:0}
+.car:active{background:var(--fill2)}
+.car-name{display:flex;align-items:center;gap:4px;font-size:21px;line-height:1.2;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}
+.car-sub{color:var(--ink2);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.car-foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:10px}
+.car-n{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.car-n small{margin-right:6px;color:var(--red);font-size:14px;font-weight:600}
+.cb{display:flex;align-items:center;gap:4px;padding:4px 11px 4px 8px;border-radius:12px;background:var(--blue);color:var(--on);font-size:22px}
+.cb b{font-variant-numeric:tabular-nums}
+.cb.none{background:none;color:var(--ink3);padding-left:0}
+.car.done{opacity:.5}
+.foot{margin-top:20px;color:var(--ink2);font-size:13px;text-align:center}
+.empty{grid-column:1/-1;padding:48px 0;text-align:center;color:var(--ink2)}
+.welcome{padding-top:18vh;display:grid;gap:12px}
+.welcome h2{font-size:26px;letter-spacing:-.02em}.welcome p{color:var(--ink2)}.welcome .btn{margin-top:12px}
+
+/* full pages */
+.page{position:fixed;inset:0;z-index:10;max-width:520px;margin:0 auto;padding-top:var(--top);background:var(--bg);display:flex;flex-direction:column}
+.page-top{display:flex;align-items:center;gap:4px;padding:6px var(--g) 6px 6px;font-size:18px;min-height:56px}
+.page-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px var(--g) 20px}
+.page-foot{padding:8px var(--g) calc(12px + var(--bot))}
+.strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1*var(--g));padding-right:var(--g);position:relative}
+.strip::-webkit-scrollbar{display:none}
+.strip button{flex:none;height:40px;padding:0 14px;border-radius:20px;background:var(--fill);font-size:16px;font-weight:600}
+.strip button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.strip button.done:not([aria-pressed=true]){opacity:.5}
+#carTitle{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:-.03em}
+.bigs{display:grid;grid-template-columns:3fr 2fr;gap:8px;margin:12px 0 8px}
+.big{display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:18px;background:var(--fill);font-size:17px;font-weight:600}
+.big svg{font-size:30px}.big b{margin-left:auto;font-size:46px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
+.big.hot{background:var(--blue);color:var(--on)}
+.pr{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.pr-go{flex:1;min-width:0;display:flex;align-items:center;min-height:48px;padding:3px 8px 3px 12px;gap:10px}
+.pr-out{flex:none;height:38px;padding:0 13px;margin-right:6px;border-radius:12px;background:var(--fill);color:var(--ink2);font-size:15px;font-weight:600}
+.pr.chair .pr-out{background:var(--bg)}
+.pr-ic{width:26px;font-size:26px;color:var(--blue)}
+.pr-main{flex:1;min-width:0}.pr-main b{font-size:23px;line-height:1.25;font-weight:700;letter-spacing:-.01em}
+.pr-main small{display:block;color:var(--ink2);font-size:15px}
+.pr-time{color:var(--ink2);font-size:16px;font-variant-numeric:tabular-nums}
+.pr.chair{background:var(--blue-bg);border-radius:14px;border-bottom:0;margin-bottom:4px}
+.pr.out b{text-decoration:line-through;color:var(--ink3)}
+#carList h3{margin:18px 0 2px;font-size:15px;color:var(--ink2)}
+.off{margin-top:14px;color:var(--ink2);font-size:15px;line-height:1.9}.off button{text-decoration:underline;text-underline-offset:3px}
+.addp{margin-top:10px;padding:10px 0;color:var(--ink2);font-weight:600}
+.names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px}
+.names button{display:flex;align-items:center;justify-content:center;gap:4px;height:52px;border-radius:14px;background:var(--fill);font-size:17px;font-weight:600;white-space:nowrap}
+.names svg{display:none;font-size:20px}
+.names.out button{flex-direction:column;gap:0;height:58px;line-height:1.25}.names.out small{color:var(--ink2);font-size:12px;font-weight:500}
+.names [aria-pressed=true]{background:var(--blue);color:var(--on)}.names [aria-pressed=true] svg{display:block}
+.names.out [aria-pressed=true]{background:var(--red);color:var(--on)}.names.out [aria-pressed=true] small{color:inherit}.names.out [aria-pressed=true] b{text-decoration:line-through}
+
+/* import */
+#im-pick{display:grid;gap:10px;padding-top:8px}#im-pick .sub{margin-top:6px}
+#im-busy,#im-fail{padding-top:16vh;display:grid;gap:16px;text-align:center}
+.busy{font-size:20px;font-weight:700}
+.bar{height:10px;border-radius:5px;background:var(--fill);overflow:hidden}.bar i{display:block;height:100%;width:0;border-radius:5px;background:var(--ink);transition:width .3s}
+.imsum b{display:block;font-size:26px;letter-spacing:-.02em}.imsum span{color:var(--ink2)}
+#im-review h3{margin:22px 0 8px;font-size:17px;display:flex;justify-content:space-between}#im-review h3 span{color:var(--ink2);font-weight:500}
+.doubt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;border-radius:14px;background:var(--fill);margin-bottom:6px}
+.doubt img{height:38px;max-width:130px;border-radius:8px;background:#fff}
+.doubt input{flex:1;min-width:110px;height:44px;padding:0 12px;border:1.5px solid var(--fill2);border-radius:10px;background:var(--bg);font-size:18px;font-weight:600}
+.doubt input[type=time]{min-width:0;flex:0 1 130px}
+.doubt button{width:100%;height:42px;border-radius:10px;background:var(--fill2);text-align:center;font-weight:600}
+.note{display:flex;gap:8px;margin-top:16px;padding:12px;border-radius:14px;background:var(--blue-bg);font-size:15px}.note svg{font-size:22px;color:var(--blue)}
+.df{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.df i{flex:none;width:58px;font-style:normal;font-size:14px;font-weight:700;color:var(--ink2)}.df.new i{color:var(--green)}.df.gone i{color:var(--red)}
+.df b{font-size:18px}.df span{margin-left:auto;color:var(--ink2);font-size:15px;text-align:right}
+
+/* sheets */
+.scrim{position:fixed;inset:0;z-index:20;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .2s}.scrim.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:520px;margin:0 auto;max-height:calc(100% - 24px - var(--top));overflow-y:auto;overscroll-behavior:contain;
+  padding:20px var(--g) calc(14px + var(--bot));border-radius:24px 24px 0 0;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr);gap:10px;transform:translateY(105%);visibility:hidden;transition:transform .25s,visibility 0s .25s}
+.sheet.open{transform:none;visibility:visible;transition:transform .25s}
+.sheet h2{font-size:26px;letter-spacing:-.02em}
+.tg{display:flex;align-items:center;justify-content:space-between;height:62px;padding:0 16px;border-radius:16px;background:var(--fill);font-size:19px;font-weight:700}
+.tg i{width:54px;height:32px;border-radius:16px;background:var(--ink3);position:relative;transition:background .15s}
+.tg i::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+.tg[aria-pressed=true] i{background:var(--ink)}.tg.blue[aria-pressed=true] i{background:var(--blue)}.tg[aria-pressed=true] i::after{transform:translateX(22px);background:var(--bg)}
+.fld{display:flex;align-items:center;gap:12px;min-height:50px}.fld>span{flex:none;width:76px;color:var(--ink2);font-size:15px}
+.fld input,.fld select{flex:1;min-width:0;height:46px;padding:0 12px;border:0;border-radius:12px;background:var(--fill);font-size:17px;-webkit-appearance:none;appearance:none}
+summary{padding:10px 0;font-weight:600;color:var(--ink2);cursor:pointer}
+.dsel{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.dsel button{height:44px;border-radius:12px;background:var(--fill);text-align:center;color:var(--ink2);font-weight:600}.dsel [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.del{padding:12px 0;color:var(--red);font-weight:600}
+.mi{display:block;width:100%;padding:15px 0;border-bottom:1px solid var(--line);font-size:18px;font-weight:600;cursor:pointer}.mi.red{color:var(--red)}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(92px + var(--bot));z-index:30;max-width:420px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1;pointer-events:auto}.toast button{font-weight:800;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 id="appName">등원 맞이</h1>
+  <div class="legs" id="legs" role="group" aria-label="등원 하원" hidden><button data-leg="in">등원</button><button data-leg="out">하원</button></div>
+  <button class="btn-s" id="updateBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>표 업데이트</button>
+  <button class="ic" id="menuBtn" aria-label="메뉴"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+</header>
+<nav class="days" id="days" aria-label="요일" hidden></nav>
+<main id="main" hidden>
+  <div class="sum" id="sum"></div>
+  <button class="abs" id="absentBtn"></button>
+  <div class="cars" id="cars"></div>
+  <p class="foot" id="foot"></p>
+</main>
+<section class="welcome" id="welcome" hidden>
+  <h2>송영표 캡처를 올려 주세요</h2>
+  <p>엑셀 표를 캡처한 사진을 고르면 차, 이름, 시간을 읽어서 차별로 정리해요.</p>
+  <p>사진과 이름은 이 폰 안에서만 읽고 저장해요. 전화번호와 주소는 읽지 않아요.</p>
+  <button class="btn" id="startBtn">송영표 올리기</button>
+</section>
+
+<section class="page" id="carPage" hidden>
+  <div class="page-top"><button class="ic" id="carBack" aria-label="차 목록으로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="strip" id="strip"></div></div>
+  <div class="page-body">
+    <h2 id="carTitle"></h2><p class="sub" id="carSub"></p>
+    <div class="bigs" id="carBig"></div>
+    <div id="carList"></div>
+  </div>
+  <div class="page-foot"><button class="btn" id="carDone">도착 완료</button></div>
+</section>
+
+<section class="page" id="absent" hidden>
+  <div class="page-top"><button class="ic" id="absentBack" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b id="absentN"></b></div>
+  <div class="page-body"><p class="sub">안 오시는 분을 누르세요. 휠체어 수와 인원에서 바로 빠져요.</p><div class="names out" id="absentList"></div></div>
+  <div class="page-foot"><button class="btn" id="absentOk">다 했어요</button></div>
+</section>
+
+<section class="page" id="chairs" hidden>
+  <div class="page-top"><button class="ic" id="chairsBack" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b id="chairsN"></b></div>
+  <div class="page-body"><p class="sub">휠체어 쓰는 분을 누르세요. 표를 새로 올려도 그대로 남아요.</p><div class="names" id="chairsList"></div></div>
+</section>
+
+<section class="page" id="import" hidden>
+  <div class="page-top"><button class="ic" id="imBack" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>송영표 업데이트</b></div>
+  <div class="page-body">
+    <div id="im-pick">
+      <label class="btn" for="imFile">사진 고르기</label><input type="file" id="imFile" class="vh" accept="image/*">
+      <button class="btn alt" id="imPaste">복사한 사진 붙여넣기</button>
+      <p class="sub">엑셀 표 전체 캡처나, 필요한 표만 제목까지 자른 캡처를 쓸 수 있어요. 휠체어 표시와 메모는 그대로 남아요.</p>
+    </div>
+    <div id="im-busy" hidden><p class="busy" id="imStep"></p><div class="bar"><i id="imBar"></i></div><p class="sub">이 화면을 켜 둔 채로 잠깐 기다려 주세요</p></div>
+    <div id="im-fail" hidden><p class="busy" id="imWhy"></p><button class="btn" id="imRetry">다시 고르기</button></div>
+    <div id="im-review" hidden>
+      <div class="imsum" id="imSum"></div>
+      <div id="imDoubtBox"><h3>글자를 확인해 주세요</h3><div id="imDoubts"></div></div>
+      <p class="note" id="imChairs" hidden></p>
+      <div id="imDiff"></div>
+    </div>
+  </div>
+  <div class="page-foot"><button class="btn" id="imApply" hidden>이 표로 바꾸기</button></div>
+</section>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="person" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <h2 id="pTitle"></h2>
+  <button class="tg blue" id="pChair" aria-pressed="false"><span>휠체어 필요</span><i></i></button>
+  <button class="tg" id="pAbsent" aria-pressed="false"><span id="pAbsentT"></span><i></i></button>
+  <label class="fld"><span>메모</span><input id="pMemo" maxlength="60" placeholder="예: 보행기, 왼쪽 부축" autocomplete="off"></label>
+  <details id="pMore"><summary>이름, 차, 시간 고치기</summary>
+    <label class="fld"><span>이름</span><input id="pName" maxlength="10" autocomplete="off"></label>
+    <label class="fld"><span>차</span><select id="pTrip"></select></label>
+    <label class="fld"><span>탑승 시간</span><input id="pTime" type="time"></label>
+    <div class="fld" id="pDaysBox"><span>오는 요일</span><div class="dsel" id="pDays"></div></div>
+    <button class="del" id="pDel">이 차에서 빼기</button>
+  </details>
+  <button class="btn" id="pSave">저장</button>
+</div>
+<div class="sheet" id="menu" role="dialog" aria-modal="true" aria-label="메뉴">
+  <button class="mi" id="mChairs">휠체어 쓰는 분 고르기</button>
+  <button class="mi" id="mExport">백업 파일 내보내기</button>
+  <label class="mi" for="mFile">백업 파일 불러오기</label><input type="file" id="mFile" class="vh" accept=".json,application/json">
+  <button class="mi red" id="mWipe">이 폰에서 모두 지우기</button>
+  <p class="sub">이름과 표는 이 폰에만 저장돼요. 백업 파일에는 어르신 이름이 들어 있으니 다른 곳에 올리지 마세요. <span id="ver"></span></p>
+</div>
+<div class="toast" id="toast" role="status"><span id="toastText"></span><button id="undoBtn" hidden>되돌리기</button></div>
+
+<script>
+(function(){
+'use strict';
+/* Small helpers. */
+const VER='0d8d293a4a', DOW='일월화수목금토';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const mins=t=>{const [h,m]=String(t||'').split(':').map(Number);return Number.isFinite(h)&&Number.isFinite(m)?h*60+m:1e4};
+const md=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?`${+s.slice(5,7)}월 ${+s.slice(8)}일`:'';
+
+/* letters → jamo, to spot names that differ by one stroke group (성춘향 / 성춘형) */
+const jamo=s=>[...s].flatMap(ch=>{const c=ch.charCodeAt(0)-0xac00;return c<0||c>11171?[ch,'','']:['a'+(c/588|0),'b'+((c%588)/28|0),'c'+c%28]});
+const similar=(a,b)=>{if(a===b||a.length!==b.length)return false;const x=jamo(a),y=jamo(b);return x.filter((v,i)=>v!==y[i]).length===1};
+
+/* Everything saved, only on this phone. No DOM here.
+
+   data = {v:1,
+     sheet: {date, at, weekday:[trip], sat:[trip], weekdayOut:[trip], satOut:[trip]} | null     the current 송영표; Out = 하원, only shown
+     people:{name:{chair:bool, memo}}                         kept by name, so a new 송영표 keeps them
+     fixes: {readAs:name}                                     names corrected once, corrected by itself next time
+     absent:{'YYYY-MM-DD':[name]}                             결석, per date; past dates are dropped
+     day:   {date, done:[tripId]}}                            today only, cleared the next day
+   trip = {id, car, driver, people:[{name, time, days}]}   days '' = every day the table is for */
+const KEY='ride.v1', TABLES=['weekday','sat','weekdayOut','satOut'];
+const everyTrip=s=>TABLES.flatMap(k=>s[k]||[]);
+const emptyData=()=>({v:1,sheet:null,people:{},fixes:{},absent:{},day:{date:'',done:[]}});
+let data=emptyData();
+
+function loadData(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.people)data={...emptyData(),...d}}catch(e){}
+  /* first version: 결석 for today only, and 보호자 송영 kept as a car */
+  if(data.day.absent){if(data.day.absent.length)data.absent[data.day.date]=data.day.absent;delete data.day.absent}
+  if(data.sheet)TABLES.forEach(k=>{data.sheet[k]=(data.sheet[k]||[]).filter(t=>!t.own)});
+  newDay();
+}
+/* false when the phone refused to save */
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){return false}}
+function newDay(){const t=ymd(new Date());if(data.day.date===t)return false;data.day={date:t,done:[]};Object.keys(data.absent).forEach(d=>{if(d<t)delete data.absent[d]});return true}
+
+const personOf=name=>data.people[name]||{};
+const setPerson=(name,p)=>{data.people[name]={...personOf(name),...p}};
+const hasChair=name=>!!personOf(name).chair;
+const toggleIn=(list,v)=>{const i=list.indexOf(v);if(i<0)list.push(v);else list.splice(i,1)};
+
+const tableOf=(dow,leg)=>(dow===6?'sat':'weekday')+(leg==='out'?'Out':'');
+const todayDow=()=>new Date().getDay();
+/* the coming date of a weekday, today included */
+const dateOf=dow=>{const d=new Date();d.setDate(d.getDate()+(dow-d.getDay()+7)%7);return ymd(d)};
+const absentOn=date=>data.absent[date]||[];
+function toggleAbsent(date,name){const l=data.absent[date]=[...absentOn(date)];toggleIn(l,name);if(!l.length)delete data.absent[date];return l.includes(name)}
+const allTrips=()=>data.sheet?everyTrip(data.sheet):[];
+const allNames=()=>[...new Set(allTrips().flatMap(t=>t.people.map(p=>p.name)))].sort((a,b)=>a.localeCompare(b,'ko'));
+
+/* the trips of a weekday (leg: 'in' 등원, 'out' 하원), ready to show: here = coming, absent = marked 오늘 안 와요, off = not their weekday */
+function tripsFor(dow,leg='in'){
+  if(!data.sheet)return [];
+  const absent=absentOn(dateOf(dow)), done=dow===todayDow()?data.day.done:[];
+  return data.sheet[tableOf(dow,leg)].map(t=>{
+    const due=t.people.filter(p=>!p.days||p.days.includes(DOW[dow])), here=due.filter(p=>!absent.includes(p.name));
+    /* the time that matters: the last pick-up in the morning, the first person in the afternoon */
+    const times=here.map(p=>mins(p.time)).filter(m=>m<1e4), last=!times.length?0:leg==='out'?Math.min(...times):Math.max(...times);
+    return {...t,here,absent:due.filter(p=>absent.includes(p.name)),off:t.people.filter(p=>!due.includes(p)),
+      chairs:here.filter(p=>hasChair(p.name)).length,last,lastTime:last?`${last/60|0}:${p2(last%60)}`:'',done:done.includes(t.id)};
+  }).filter(t=>t.people.length&&(t.here.length||t.absent.length)).sort((a,b)=>a.done-b.done||!a.here.length-!b.here.length||a.last-b.last);
+}
+
+/* ---------- a newly read 송영표 ---------- */
+const cleanTrips=(trips,kind)=>{
+  const used={};
+  return trips.filter(t=>!t.own).map(t=>{
+    const base=`${kind}:${t.car}`;used[base]=(used[base]||0)+1;
+    return {id:used[base]>1?`${base}#${used[base]}`:base,car:String(t.car),driver:String(t.driver||''),
+      people:t.people.filter(p=>p.name).map(p=>({name:String(p.name),time:String(p.time||''),days:String(p.days||'')}))};
+  });
+};
+/* put it in use. A picture with only some of the tables replaces just those. */
+function applyFixes(read){
+  everyTrip(read).forEach(t=>t.people.forEach(p=>{const f=data.fixes[p.name];if(f&&!data.people[p.name]){p.name=f;p.check=false}}));
+  read.chairs=read.chairs.map(n=>data.fixes[n]||n);
+}
+function applySheet(read){
+  const old=data.sheet||{};
+  data.sheet={date:read.date||'',at:Date.now()};
+  TABLES.forEach(k=>{data.sheet[k]=read[k].length?cleanTrips(read[k],k):old[k]||[]});
+  read.chairs.forEach(n=>{if(personOf(n).chair===undefined)setPerson(n,{chair:true})});
+}
+/* what changes for one table: who is new, gone, in another car, or at another time */
+function diffTable(before,after){
+  const map=ts=>{const m=new Map();ts.forEach(t=>t.people.forEach(p=>{if(p.name)m.set(p.name,{car:t.car,time:p.time,days:p.days})}));return m};
+  const a=map(before),b=map(after),out=[];
+  b.forEach((v,name)=>{const o=a.get(name);
+    if(!o)out.push({name,kind:'new',text:`${v.car} ${v.time}`});
+    else if(o.car!==v.car)out.push({name,kind:'car',text:`${o.car} → ${v.car}`});
+    else if(o.days!==v.days)out.push({name,kind:'days',text:`${o.days||'매일'} → ${v.days||'매일'}`});
+    else if(o.time!==v.time)out.push({name,kind:'time',text:`${o.time} → ${v.time}`})});
+  a.forEach((o,name)=>{if(!b.has(name))out.push({name,kind:'gone',text:o.car})});
+  const order=['new','gone','car','days','time'];
+  return out.sort((x,y)=>order.indexOf(x.kind)-order.indexOf(y.kind));
+}
+/* names worth a look: read differently each time, or one stroke away from a name that is known
+   (on this phone, or used more often in this 송영표). → [{name, like, people:[…]}] */
+function nameDoubts(read){
+  const trips=everyTrip(read),by=new Map(),known=new Set([...Object.keys(data.people),...allNames()]);
+  trips.forEach(t=>t.people.forEach(p=>{if(!by.has(p.name))by.set(p.name,[]);by.get(p.name).push(p)}));
+  const names=[...by.keys()],out=[];
+  /* two names in the same table are two people, however alike */
+  const together=(a,b)=>TABLES.some(k=>{const n=new Set(read[k].flatMap(t=>t.people.map(p=>p.name)));return n.has(a)&&n.has(b)});
+  by.forEach((people,name)=>{
+    if(name&&known.has(name))return;
+    const like=name&&([...known].find(k=>similar(k,name)&&!together(k,name))||names.find(k=>similar(k,name)&&!together(k,name)&&(by.get(k).length>people.length||(by.get(k).length===people.length&&names.indexOf(k)<names.indexOf(name)))));
+    if(!name||like||people.some(p=>p.check))out.push({name,like:like||'',people});
+  });
+  return out;
+}
+
+/* ---------- edits by hand ---------- */
+const findTrip=id=>allTrips().find(t=>t.id===id);
+function editPerson(tripId,name,next){
+  const from=findTrip(tripId),p=from&&from.people.find(x=>x.name===name),to=findTrip(next.trip)||from;
+  const row={name:next.name,time:next.time,days:next.days};
+  if(p){
+    if(next.name!==name&&!data.people[next.name]&&data.people[name]){data.people[next.name]=data.people[name];delete data.people[name]}
+    if(next.name!==name)allTrips().forEach(t=>t.people.forEach(x=>{if(x.name===name)x.name=next.name})); /* the same person in the other tables */
+    if(next.name!==name)Object.keys(data.absent).forEach(d=>{data.absent[d]=data.absent[d].map(n=>n===name?next.name:n)});
+    if(to===from){Object.assign(p,row);from.people.sort((a,b)=>mins(a.time)-mins(b.time));return}
+    from.people.splice(from.people.indexOf(p),1);
+  }
+  to.people.push(row);to.people.sort((a,b)=>mins(a.time)-mins(b.time));
+}
+function removePerson(tripId,name){const t=findTrip(tripId);if(t)t.people=t.people.filter(p=>p.name!==name)}
+
+/* ---------- backup file ---------- */
+const backupOf=()=>({format:'ride-backup',version:1,exportedAt:new Date().toISOString(),sheet:data.sheet,people:data.people,fixes:data.fixes});
+function restoreBackup(o){
+  if(!o||o.format!=='ride-backup'||!o.people||typeof o.people!=='object')return false;
+  const people={};Object.entries(o.people).forEach(([n,p])=>{if(p)people[n]={...(p.chair===undefined?{}:{chair:!!p.chair}),...(p.memo?{memo:String(p.memo)}:{})}});
+  const fixes={};Object.entries(o.fixes||{}).forEach(([a,b])=>{fixes[a]=String(b)});
+  const s=o.sheet,ok=s&&Array.isArray(s.weekday)&&Array.isArray(s.sat)&&everyTrip(s).every(t=>t&&Array.isArray(t.people));
+  data={...data,people,fixes,sheet:ok?{date:md(s.date)?s.date:'',at:Number(s.at)||Date.now(),...Object.fromEntries(TABLES.map(k=>[k,cleanTrips(s[k]||[],k)]))}:null};
+  return true;
+}
+
+/* Finds the table in a picture of the Excel sheet: rows, then the cells of each row, from the grid lines.
+   No DOM: works on {data,width,height} (RGBA), so it also runs in Node for the tests. */
+
+const lumOf=img=>{const n=img.width*img.height,d=img.data,L=new Uint8Array(n);for(let i=0,j=0;i<n;i++,j+=4)L[i]=(d[j]*77+d[j+1]*150+d[j+2]*29)>>8;return L};
+
+/* runs of consecutive indexes → their centers */
+function centers(hit){const out=[];let s=-1;for(let i=0;i<=hit.length;i++){if(hit[i]){if(s<0)s=i}else if(s>=0){out.push((s+i-1)>>1);s=-1}}return out}
+
+/* A grid line pixel is clearly darker than the pixels a little to both sides of it. */
+function findRows(img,L){
+  const W=img.width,H=img.height,g=Math.max(2,Math.round(W/650)),hit=new Uint8Array(H);
+  for(let y=0;y<H;y++){
+    let n=0,t=0;
+    for(let x=0;x<W;x+=3){t++;const v=L[y*W+x],a=y>=g?L[(y-g)*W+x]:255,b=y<H-g?L[(y+g)*W+x]:255;if(v+45<a&&v+45<b)n++}
+    hit[y]=n/t>.6?1:0;
+  }
+  const ys=centers(hit), min=W/110;
+  if(!ys.length||ys[0]>min)ys.unshift(0);
+  if(H-1-ys[ys.length-1]>min)ys.push(H-1);
+  const rows=[];for(let i=1;i<ys.length;i++)if(ys[i]-ys[i-1]>min)rows.push([ys[i-1],ys[i]]);
+  return rows;
+}
+function findCells(img,L,[y0,y1]){
+  const W=img.width,g=Math.max(2,Math.round(W/650)),hit=new Uint8Array(W),a0=y0+2,a1=y1-2;
+  for(let x=0;x<W;x++){
+    let n=0;
+    for(let y=a0;y<=a1;y++){const o=y*W,v=L[o+x],a=x>=g?L[o+x-g]:255,b=x<W-g?L[o+x+g]:255;if(v+45<a&&v+45<b)n++}
+    hit[x]=n/(a1-a0+1)>.85?1:0;
+  }
+  const xs=centers(hit), min=W/60;
+  if(!xs.length||xs[0]>min)xs.unshift(0);
+  if(W-1-xs[xs.length-1]>min)xs.push(W-1);
+  const cells=[];for(let i=1;i<xs.length;i++)if(xs[i]-xs[i-1]>min)cells.push({x0:xs[i-1],x1:xs[i],y0,y1});
+  return cells;
+}
+/* the cell's fill: the most common color just inside its edges */
+function cellFill(img,c){
+  const W=img.width,d=img.data,m=Math.max(3,Math.round(W/480)),n={};
+  for(const y of [c.y0+m,c.y1-m])for(let x=c.x0+m;x<c.x1-m;x+=2){const j=(y*W+x)*4,k=(d[j]>>4)<<8|(d[j+1]>>4)<<4|d[j+2]>>4;(n[k]=n[k]||[0,d[j],d[j+1],d[j+2]])[0]++}
+  const top=Object.values(n).sort((a,b)=>b[0]-a[0])[0]||[0,255,255,255];
+  return [top[1],top[2],top[3]];
+}
+const isColored=([r,g,b])=>Math.max(r,g,b)-Math.min(r,g,b)>24;
+
+/* The ink of a cell, cut to its edges: {w,h,px} with px 0 (ink) … 255 (paper), or null when the cell is empty. */
+function cellInk(img,L,c,fill){
+  const W=img.width,m=Math.max(2,Math.round(W/650)),bg=(fill[0]*77+fill[1]*150+fill[2]*29)>>8;
+  const X0=c.x0+m,X1=c.x1-m,Y0=c.y0+m,Y1=c.y1-m,cut=bg*.55;
+  let x0=X1,x1=X0,y0=Y1,y1=Y0,n=0;
+  for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++)if(L[y*W+x]<cut){n++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(n<6)return null;
+  x0=Math.max(X0,x0-1);x1=Math.min(X1,x1+1);y0=Math.max(Y0,y0-1);y1=Math.min(Y1,y1+1);
+  const w=x1-x0+1,h=y1-y0+1,px=new Uint8Array(w*h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)px[y*w+x]=Math.min(255,Math.round(L[(y+y0)*W+x+x0]/bg*255));
+  return {w,h,px};
+}
+function readGrid(img){
+  const L=lumOf(img);
+  return findRows(img,L).map(r=>findCells(img,L,r).map(c=>{const fill=cellFill(img,c);return {...c,fill,colored:isColored(fill),ink:cellInk(img,L,c,fill)}}));
+}
+
+/* Reads the 송영시간표: from the grid (02-grid) to
+     {date, weekday:[trip], sat:[trip], weekdayOut:[trip], satOut:[trip], chairs:[name]}     Out = 하원
+     trip = {car, driver, people:[{name, time, days, check, timeCheck, ink, timeInk}]}
+     check, timeCheck = the readings differed, a person should look; ink = picture of the cell to show then
+   Letters come from `ocr(raster, {lang,psm,chars})`, given by the caller (Tesseract in the app and in the tests).
+   Phone numbers and addresses are never looked at. */
+
+/* gray picture of one cell for the reader: letters scaled to H px high on white */
+function raster(ink,H,pad=16){
+  const s=H/ink.h,iw=Math.max(1,Math.round(ink.w*s)),w=iw+pad*2,h=H+pad*2,px=new Uint8Array(w*h).fill(255);
+  const cl=(v,m)=>v<0?0:v>m?m:v;
+  for(let y=0;y<H;y++){
+    const fy=cl((y+.5)/s-.5,ink.h-1),y0=fy|0,y1=Math.min(ink.h-1,y0+1),b=fy-y0;
+    for(let x=0;x<iw;x++){
+      const fx=cl((x+.5)/s-.5,ink.w-1),x0=fx|0,x1=Math.min(ink.w-1,x0+1),a=fx-x0,p=ink.px,W=ink.w;
+      px[(y+pad)*w+x+pad]=(p[y0*W+x0]*(1-a)+p[y0*W+x1]*a)*(1-b)+(p[y1*W+x0]*(1-a)+p[y1*W+x1]*a)*b;
+    }
+  }
+  return {w,h,px};
+}
+
+const DAYS='월화수목금토';
+/* How each kind of cell is read. Two different ways first; when they agree the cell is settled, when they don't
+   the `more` ways vote too. [Tesseract page mode, letter height, padding], measured best on real captures. */
+const KINDS={
+  title:{lang:'kor',ways:[['7',44,10]],clean:t=>t},
+  name:{lang:'kor',ways:[['8',44,10],['7',28,16]],more:[['7',44,10],['8',28,10],['7',28,30]],
+    /* only marks at the ends are dropped: an odd sign inside means a letter was not understood */
+    clean:t=>t.replace(/^[^가-힣A-Za-z0-9]+|[^가-힣A-Za-z0-9]+$/g,''),ok:t=>/^[가-힣]{2,5}[A-Z0-9]?$/.test(t)},
+  head:{lang:'kor',ways:[['7',44,16],['7',28,16]],more:[['7',44,10],['7',32,16]],
+    clean:t=>t.replace(/[^가-힣A-Za-z0-9()\/-]/g,''),ok:t=>/[가-힣]/.test(t)},
+  /* the first column: 1, 2, 3 … or the weekdays the person comes; '' when it is a number */
+  days:{lang:'kor',chars:DAYS+'0123456789',ways:[['7',44,16],['7',32,16]],clean:t=>[...DAYS].filter(d=>t.includes(d)).join('')},
+  time:{lang:'eng',chars:'0123456789:',ways:[['7',36,16],['8',36,10]],more:[['7',28,16],['7',44,16]],
+    clean:t=>{const m=t.match(/^(\d{1,2}):?(\d\d)$/);return m&&+m[1]<24&&+m[2]<60?`${+m[1]}:${m[2]}`:''},ok:t=>!!t},
+  date:{lang:'eng',chars:'0123456789-',ways:[['7',36,16]],clean:t=>(t.match(/20\d\d-\d\d-\d\d/)||[''])[0]}
+};
+/* fills job.text and job.sure. `known`: names already on this phone, preferred when the readings differ.
+   `settled`: names one reading is enough for (already read for certain elsewhere in this sheet, and like no other name) */
+async function readCells(jobs,ocr,{known,settled,onStep}={}){
+  const run=async(js,ways,kind)=>{
+    const K=KINDS[kind];
+    for(const [psm,H,pad] of ways)for(const j of js)
+      j.got.push(K.clean((await ocr(raster(j.ink,H,pad),{lang:K.lang,psm,chars:K.chars||''})).replace(/\s/g,'')));
+  };
+  const vote=(j,ok)=>{
+    const n={};j.got.filter(ok).forEach(t=>{n[t]=(n[t]||0)+1});
+    const list=Object.keys(n).sort((a,b)=>n[b]-n[a]), hit=j.kind==='name'&&known&&list.find(t=>known.has(t));
+    j.text=hit||list[0]||''; j.sure=!!hit||n[j.text]===j.got.length;
+    /* a 5 that turns into a 6 or 8 gives an odd minute; the 송영표 is nearly all in fives, so most readings agreeing on a five settles it */
+    if(j.kind==='time'&&n[j.text]*2>j.got.length&&/[05]$/.test(j.text))j.sure=true;
+    fits(j);
+  };
+  const fits=j=>{
+    /* a letter is about as wide as it is high: too wide or narrow for the letters read means one was missed */
+    if(j.kind==='name'&&Math.abs(j.ink.w/j.ink.h-j.text.replace(/[A-Z0-9]$/,'').length-(/[A-Z0-9]$/.test(j.text)?.65:0))>.95)j.sure=false;
+  };
+  const one=async kind=>{
+    const K=KINDS[kind],ok=K.ok||(()=>true),js=jobs.filter(j=>j.kind===kind);
+    for(let i=0;i<js.length;i+=8){ /* small batches, so the reader's settings change rarely and progress moves */
+      const part=js.slice(i,i+8);
+      part.forEach(j=>{j.got=[]});
+      let rest=part;
+      if(kind==='name'&&settled){
+        await run(part,K.ways.slice(0,1),kind);
+        rest=part.filter(j=>{j.text=j.got[0];j.sure=settled.has(j.text);fits(j);return !j.sure});
+        await run(rest,K.ways.slice(1),kind);
+      }else await run(part,K.ways,kind);
+      rest.forEach(j=>vote(j,ok));
+      const open=part.filter(j=>!j.sure);
+      if(K.more&&open.length){await run(open,K.more,kind);open.forEach(j=>vote(j,ok))}
+      onStep&&onStep(part.length);
+    }
+  };
+  const byLang={};Object.keys(KINDS).forEach(k=>(byLang[KINDS[k].lang]=byLang[KINDS[k].lang]||[]).push(k));
+  await Promise.all(Object.values(byLang).map(async ks=>{for(const k of ks)await one(k)}));
+}
+
+/* cells → blocks. A quarter-wide colored cell starts a car's block; the 3-cell rows under it are its people. */
+function findBlocks(rows,W){
+  const sections=[{title:null,blocks:[]}]; let open=[];
+  rows.forEach(cells=>{
+    const wide=cells.find(c=>c.colored&&c.ink&&(c.x1-c.x0)/W>.42);
+    if(wide){sections.push({title:wide,blocks:[]});open=[];return}
+    const sec=sections[sections.length-1], near=(a,b)=>Math.abs(a-b)<W/80;
+    cells.forEach(c=>{
+      const w=(c.x1-c.x0)/W;
+      if(w<.2||w>.3||!c.colored)return;
+      open=open.filter(b=>!near(b.x0,c.x0));
+      const b={x0:c.x0,x1:c.x1,head:c,rows:[]}; open.push(b); if(c.ink)sec.blocks.push(b);
+    });
+    open.forEach(b=>{
+      const cs=cells.filter(c=>c.x0>=b.x0-W/80&&c.x1<=b.x1+W/80);
+      if(cs.length===3&&cs[1].ink&&cs[2].ink)b.rows.push(cs);
+    });
+  });
+  return sections;
+}
+const splitHead=t=>{const m=t.match(/^(.*?)\(([^)]*)\)?$/);const d=m?m[2]:'';return {car:(m?m[1]:t)||t,driver:d==='담당자'?'':d}};
+
+async function parseSheet(img,ocr,{known=new Set(),onProgress=()=>{}}={}){
+  const rows=readGrid(img), sections=findBlocks(rows,img.width);
+  /* what each part of the sheet is */
+  const titles=sections.filter(s=>s.title).map(s=>({kind:'title',ink:s.title.ink,s}));
+  const dateCells=rows.slice(0,4).flat().filter(c=>c.colored&&c.ink&&(c.x1-c.x0)/img.width<.2).map(c=>({kind:'date',ink:c.ink}));
+  await readCells([...titles,...dateCells],ocr);
+  titles.forEach(({text,s})=>{const sat=/토|\d월/.test(text);
+    s.kind=/특이/.test(text)?'notes':/하원/.test(text)?(sat?'satOut':'weekdayOut'):/등원/.test(text)?(sat?'sat':'weekday'):'other'});
+  const isTable=s=>['weekday','sat','weekdayOut','satOut'].includes(s.kind);
+  if(!sections.some(isTable))sections[0].kind='weekday'; /* a cropped picture without the titles */
+  const tables=sections.filter(isTable);
+  /* people */
+  const jobs=[], add=(kind,ink,late)=>{const j={kind,ink,late};jobs.push(j);return j}; /* late: 하원, read after 등원 */
+  const hs=tables.flatMap(s=>s.blocks.flatMap(b=>b.rows.map(r=>r[1].ink.h))).sort((a,b)=>a-b), nameH=hs[hs.length>>1]||1;
+  /* 보호자 송영: the family brings them to the center and back, so they are left out before anything else is read; so is 일요일 */
+  const heads=new Map(tables.flatMap(s=>s.blocks).filter(b=>b.rows.length).map(b=>[b,{kind:'head',ink:b.head.ink}]));
+  await readCells([...heads.values()],ocr);
+  tables.forEach(s=>{s.trips=s.blocks.filter(b=>heads.has(b)&&!/보호자|송영|일요일|등하원/.test(heads.get(b).text)).map(b=>({head:heads.get(b),
+    rows:b.rows.map(r=>{const late=/Out/.test(s.kind);return {name:add('name',r[1].ink,late),time:add('time',r[2].ink,late),
+      days:r[0].ink&&r[0].ink.h>nameH*.8&&r[0].ink.w>r[0].ink.h*.75?add('days',r[0].ink,late):null}})}))});
+  /* 특이사항: only which names have 휠체어 written next to them */
+  const notes=[];
+  let on=false;
+  rows.forEach(cells=>{
+    const w=cells.find(c=>c.colored&&c.ink&&(c.x1-c.x0)/img.width>.42);
+    if(w){on=sections.some(s=>s.title===w&&s.kind==='notes');return}
+    if(on&&cells.length===4)[0,2].forEach(k=>{if(cells[k].ink&&cells[k+1].ink)notes.push({name:add('name',cells[k].ink),note:add('title',cells[k+1].ink)})});
+  });
+  let done=0;
+  const onStep=n=>{done+=n;onProgress(done/jobs.length)}, first=jobs.filter(j=>!j.late);
+  await readCells(first,ocr,{known,onStep});
+  const read=[...new Set(first.filter(j=>j.kind==='name'&&j.sure).map(j=>j.text))], all=[...new Set([...read,...known])];
+  const settled=new Set(read.filter(a=>!all.some(b=>similar(a,b))));
+  await readCells(jobs.filter(j=>j.late),ocr,{known:new Set(all),settled,onStep});
+  const out=kind=>tables.filter(s=>s.kind===kind).flatMap(s=>s.trips).map(t=>({...splitHead(t.head.text),check:!t.head.sure,
+    people:t.rows.map(r=>({name:r.name.text,time:r.time.text,days:r.days?r.days.text:'',
+      check:!r.name.sure,timeCheck:!r.time.sure,ink:r.name.ink,timeInk:r.time.ink}))}));
+  return {date:(dateCells.find(j=>j.text)||{text:''}).text,weekday:out('weekday'),sat:out('sat'),weekdayOut:out('weekdayOut'),satOut:out('satOut'),
+    chairs:notes.filter(n=>/[휠휄훨]체|체어/.test(n.note.text)&&n.name.text).map(n=>n.name.text)};
+}
+
+/* Shared screen parts: commit, bottom sheets, full pages, toast. */
+const CHAIR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="4" r="1"/><path d="m18 19 1-7-6 1M5 8l3-3 5.5 3-2.36 3.5M4.24 14.5a5 5 0 0 0 6.88 6M13.76 17.5a5 5 0 0 0-6.88-6"/></svg>';
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+/* after changing data: save and redraw what is on screen */
+function commit(){if(!persist())toast('폰 저장 공간이 부족해서 저장하지 못했어요');render()}
+function render(){renderHome();if(car)renderCar();if(!$('#chairs').hidden)renderChairs();if(!$('#absent').hidden)renderAbsent()}
+
+let openEl=null;
+function showSheet(el){if(openEl)openEl.classList.remove('open');openEl=el;el.classList.add('open');$('#scrim').classList.add('open');document.body.classList.add('lock');el.scrollTop=0}
+function hideSheet(){
+  if(!openEl)return;openEl.classList.remove('open');openEl=null;$('#scrim').classList.remove('open');
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  if(!document.querySelector('.page:not([hidden])'))document.body.classList.remove('lock');
+}
+$('#scrim').onclick=hideSheet;
+function showPage(el){el.hidden=false;document.body.classList.add('lock');el.querySelector('.page-body').scrollTop=0}
+function hidePage(el){el.hidden=true;if(!document.querySelector('.page:not([hidden])'))document.body.classList.remove('lock')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideSheet()});
+
+let toastT=0,undoFn=null;
+function toast(msg,undo){
+  $('#toastText').textContent=msg;undoFn=undo||null;$('#undoBtn').hidden=!undo;$('#toast').classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').classList.remove('show'),undo?4500:2200);
+}
+$('#undoBtn').onclick=()=>{const f=undoFn;undoFn=null;$('#toast').classList.remove('show');if(f){f();commit()}};
+const chairBadge=n=>`<span class="cb${n?'':' none'}">${CHAIR}<b>${n}</b></span>`;
+
+/* Home: the day's cars. A car: who is in it and how many wheelchairs. */
+let dow=todayDow()||1; /* the weekday on screen; Sunday has no table, so it opens on Monday */
+let leg='in';          /* 'in' 등원, 'out' 하원 (a list to look at, nothing to press) */
+/* 하원 from 1 pm, if the 송영표 has it */
+const pickLeg=()=>{leg=new Date().getHours()>=13&&data.sheet&&data.sheet[tableOf(dow,'out')].length?'out':'in'};
+let car=null;          /* id of the open car */
+const isToday=()=>dow===todayDow();
+/* '오늘', or the date a chosen weekday stands for */
+const dayName=()=>isToday()?'오늘':`${md(dateOf(dow))}(${DOW[dow]})`;
+
+function renderHome(){
+  const has=!!data.sheet, home=leg==='out', trips=tripsFor(dow,leg), left=trips.filter(t=>!t.done&&t.here.length), out=trips.reduce((n,t)=>n+t.absent.length,0);
+  $('#welcome').hidden=has;$('#main').hidden=!has;$('#days').hidden=!has;$('#legs').hidden=!has;$('#appName').hidden=has;
+  if(!has)return;
+  document.querySelectorAll('#legs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.leg===leg)));
+  const word=!home&&isToday()?'남은 ':'';
+  $('#days').innerHTML=[1,2,3,4,5,6].map(d=>`<button data-dow="${d}" class="${d===todayDow()?'today':''}" aria-pressed="${d===dow}">${DOW[d]}</button>`).join('');
+  const need=left.reduce((n,t)=>n+t.chairs,0), ppl=left.reduce((n,t)=>n+t.here.length,0);
+  $('#sum').innerHTML=`<div><span>${word}휠체어</span><b class="blue">${need}</b></div><div><span>${word}차</span><b>${left.length}</b></div><div><span>${word}어르신</span><b>${ppl}</b></div>`;
+  $('#absentBtn').hidden=home||!trips.length;$('#absentBtn').innerHTML=`<span>${dayName()} 결석</span><b>${out?out+'명':'없음'}</b><em>체크하기</em>`;
+  $('#cars').innerHTML=trips.length?trips.map(t=>`<button class="car${t.done?' done':''}${t.chairs?' hot':''}" data-id="${esc(t.id)}">
+    <span class="car-name">${t.done?CHECK:''}${esc(t.car)}</span>
+    <span class="car-sub">${esc([t.driver,t.lastTime&&(home?`${t.lastTime}부터`:`마지막 ${t.lastTime}`)].filter(Boolean).join(' · '))||'&nbsp;'}</span>
+    <span class="car-foot">${chairBadge(t.chairs)}<span class="car-n">${t.absent.length?`<small>결석 ${t.absent.length}</small>`:''}${t.here.length}명</span></span></button>`).join(''):`<p class="empty">${DOW[dow]}요일 ${home?'하원':'등원'}표가 없어요${home?'<br>송영표를 다시 올리면 하원도 같이 읽어요':''}</p>`;
+  const s=data.sheet;$('#foot').textContent=`${md(s.date)?md(s.date)+' 적용 송영표':'송영표'} · ${new Date(s.at).getMonth()+1}월 ${new Date(s.at).getDate()}일에 올림`;
+}
+$('#days').onclick=e=>{const b=e.target.closest('[data-dow]');if(b){dow=+b.dataset.dow;renderHome()}};
+$('#legs').onclick=e=>{const b=e.target.closest('[data-leg]');if(b){leg=b.dataset.leg;renderHome()}};
+$('#cars').onclick=e=>{const b=e.target.closest('[data-id]');if(b)openCar(b.dataset.id)};
+
+function openCar(id){car=id;showPage($('#carPage'));renderCar()}
+function closeCar(){car=null;hidePage($('#carPage'))}
+$('#carBack').onclick=closeCar;
+
+function personRow(p,cls=''){
+  const c=hasChair(p.name),memo=personOf(p.name).memo;
+  if(leg==='out')return `<div class="pr${c?' chair':''} ${cls}"><div class="pr-go"><span class="pr-ic">${c?CHAIR:''}</span><span class="pr-main"><b>${esc(p.name)}</b>${memo?`<small>${esc(memo)}</small>`:''}</span><span class="pr-time">${esc(p.time)}</span></div></div>`;
+  return `<div class="pr${c?' chair':''} ${cls}"><button class="pr-go" data-name="${esc(p.name)}"><span class="pr-ic">${c?CHAIR:''}</span>`+
+    `<span class="pr-main"><b>${esc(p.name)}</b>${memo?`<small>${esc(memo)}</small>`:''}</span><span class="pr-time">${esc(p.time)}</span></button>`+
+    `<button class="pr-out" data-out="${esc(p.name)}" aria-label="${esc(p.name)} ${cls?'결석 취소':'결석'}">${cls?'취소':'결석'}</button></div>`;
+}
+function renderCar(){
+  const home=leg==='out', trips=tripsFor(dow,leg), t=trips.find(x=>x.id===car);
+  if(!t){closeCar();return}
+  $('#strip').innerHTML=trips.map(x=>`<button data-id="${esc(x.id)}" aria-pressed="${x.id===car}" class="${x.done?'done':''}">${esc(x.car)}</button>`).join('');
+  const on=$('#strip [aria-pressed="true"]');if(on)$('#strip').scrollLeft=on.offsetLeft-($('#strip').clientWidth-on.offsetWidth)/2;
+  $('#carTitle').textContent=t.car+(home?' 하원':'');
+  $('#carSub').textContent=[t.driver&&t.driver+' 기사님',t.lastTime&&(home?`${t.lastTime}부터`:`마지막 탑승 ${t.lastTime}`)].filter(Boolean).join(' · ');
+  $('#carBig').innerHTML=`<div class="big${t.chairs?' hot':''}">${CHAIR}<span>휠체어</span><b>${t.chairs}</b></div><div class="big"><span>어르신</span><b>${t.here.length}</b></div>`;
+  /* 하원 stays in the order of the table: the order they are taken home */
+  const list=home?t.here:[...t.here].sort((a,b)=>hasChair(b.name)-hasChair(a.name));
+  $('#carList').innerHTML=list.map(p=>personRow(p)).join('')+
+    (t.absent.length?`<h3>${dayName()} 결석 ${t.absent.length}명</h3>`+t.absent.map(p=>personRow(p,'out')).join(''):'')+
+    (t.off.length?`<p class="off">${DOW[dow]}요일엔 안 오는 분: ${t.off.map(p=>home?`${esc(p.name)} (${esc(p.days)})`:`<button data-name="${esc(p.name)}">${esc(p.name)} (${esc(p.days)})</button>`).join(', ')}</p>`:'')+
+    (home?'':`<button class="addp" id="addPerson">+ 이 차에 어르신 추가</button>`);
+  $('#carDone').hidden=home||!isToday();$('#carDone').textContent=t.done?'도착 완료 취소':'도착 완료';$('#carDone').classList.toggle('undo',t.done);
+}
+$('#strip').onclick=e=>{const b=e.target.closest('[data-id]');if(b){car=b.dataset.id;renderCar();$('#carPage .page-body').scrollTop=0}};
+$('#carList').onclick=e=>{
+  if(e.target.closest('#addPerson')){openPerson(car,null);return}
+  const o=e.target.closest('[data-out]');
+  if(o){const n=o.dataset.out,d=dateOf(dow),on=toggleAbsent(d,n);commit();toast(on?`${n} 님 결석`:`${n} 님 결석 취소`,()=>toggleAbsent(d,n));return}
+  const b=e.target.closest('[data-name]');if(b)openPerson(car,b.dataset.name);
+};
+$('#carDone').onclick=()=>{
+  const id=car,t=findTrip(id);toggleIn(data.day.done,id);
+  if(data.day.done.includes(id)){closeCar();toast(`${t.car} 도착 완료`,()=>toggleIn(data.day.done,id))}
+  commit();
+};
+
+/* One person: wheelchair, not coming today, memo; and fixing the 송영표 by hand. */
+let PS=null; /* {trip, name|null, days} */
+function openPerson(trip,name){
+  const t=findTrip(trip),p=name&&t.people.find(x=>x.name===name);if(!t||(name&&!p))return;
+  PS={trip,name,days:p?p.days:''};
+  $('#pTitle').textContent=name||'어르신 추가';
+  $('#pAbsent').hidden=!name;$('#pAbsentT').textContent=`${dayName()} 결석`;
+  $('#pName').value=name||'';$('#pTime').value=p&&p.time?p.time.padStart(5,'0'):'';$('#pMemo').value=name?personOf(name).memo||'':'';
+  $('#pTrip').innerHTML=data.sheet[t.id.startsWith('sat')?'sat':'weekday'].map(x=>`<option value="${esc(x.id)}"${x.id===trip?' selected':''}>${esc(x.car)}${x.driver?` (${esc(x.driver)})`:''}</option>`).join('');
+  $('#pDaysBox').hidden=t.id.startsWith('sat');
+  $('#pMore').open=!name;$('#pDel').hidden=!name;PS.chair=name?hasChair(name):false;
+  drawPerson();showSheet($('#person'));
+}
+function drawPerson(){
+  $('#pChair').setAttribute('aria-pressed',String(PS.chair));
+  $('#pAbsent').setAttribute('aria-pressed',String(!!PS.name&&absentOn(dateOf(dow)).includes(PS.name)));
+  $('#pDays').innerHTML=['월','화','수','목','금'].map(d=>`<button data-d="${d}" aria-pressed="${!PS.days||PS.days.includes(d)}">${d}</button>`).join('');
+}
+$('#pChair').onclick=()=>{PS.chair=!PS.chair;if(PS.name){setPerson(PS.name,{chair:PS.chair});commit()}drawPerson()};
+$('#pAbsent').onclick=()=>{toggleAbsent(dateOf(dow),PS.name);commit();drawPerson()};
+$('#pDays').onclick=e=>{
+  const b=e.target.closest('[data-d]');if(!b)return;
+  const cur=PS.days||'월화수목금',next=[...'월화수목금'].filter(d=>(d===b.dataset.d)!==cur.includes(d)).join('');
+  if(!next)return;PS.days=next==='월화수목금'?'':next;drawPerson();
+};
+$('#pSave').onclick=()=>{
+  const name=$('#pName').value.replace(/\s/g,''),v=$('#pTime').value,trip=$('#pTrip').value,to=findTrip(trip);
+  if(!name){$('#pMore').open=true;$('#pName').focus();return}
+  if((name!==PS.name||trip!==PS.trip)&&to.people.some(p=>p.name===name)){toast('그 차에 같은 이름이 이미 있어요');return}
+  editPerson(PS.trip,PS.name,{name,trip,time:v?v.replace(/^0/,''):'',days:PS.days});
+  setPerson(name,{chair:PS.chair,memo:$('#pMemo').value.trim()});
+  hideSheet();commit();
+};
+$('#pDel').onclick=()=>{
+  const {trip,name}=PS,t=findTrip(trip),before=[...t.people];
+  removePerson(trip,name);hideSheet();commit();toast(`${name} 님을 ${t.car}에서 뺐어요`,()=>{const x=findTrip(trip);if(x)x.people=before});
+};
+
+/* 결석 for the day on screen: everyone who should come, by name; tap to mark */
+$('#absentBtn').onclick=()=>{renderAbsent();showPage($('#absent'))};
+function renderAbsent(){
+  const out=absentOn(dateOf(dow)),list=tripsFor(dow).flatMap(t=>[...t.here,...t.absent].map(p=>({name:p.name,car:t.car}))).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+  $('#absentN').textContent=`${dayName()} 결석 ${list.filter(p=>out.includes(p.name)).length}명`;
+  $('#absentList').innerHTML=list.map(p=>`<button data-name="${esc(p.name)}" aria-pressed="${out.includes(p.name)}"><b>${esc(p.name)}</b><small>${esc(p.car)}</small></button>`).join('');
+}
+$('#absentList').onclick=e=>{const b=e.target.closest('[data-name]');if(b){toggleAbsent(dateOf(dow),b.dataset.name);commit()}};
+$('#absentBack').onclick=$('#absentOk').onclick=()=>hidePage($('#absent'));
+
+/* everyone at once: tap to mark who uses a wheelchair */
+function openChairs(){hideSheet();renderChairs();showPage($('#chairs'))}
+function renderChairs(){
+  const names=allNames(),n=names.filter(hasChair).length;
+  $('#chairsN').textContent=`휠체어 쓰는 분 ${n}명`;
+  $('#chairsList').innerHTML=names.map(x=>`<button data-name="${esc(x)}" aria-pressed="${hasChair(x)}">${CHAIR}${esc(x)}</button>`).join('');
+}
+$('#chairsList').onclick=e=>{const b=e.target.closest('[data-name]');if(b){setPerson(b.dataset.name,{chair:!hasChair(b.dataset.name)});commit()}};
+$('#chairsBack').onclick=()=>hidePage($('#chairs'));
+
+/* New 송영표 from a picture: read on this phone (nothing is uploaded), check the doubtful cells, see what changed, apply. */
+let readers=null, IM=null, reading=0;
+const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'))};document.head.append(s)});
+async function getReaders(){
+  if(readers)return readers;
+  if(!window.Tesseract)await loadScript('ocr/tesseract.min.js');
+  const at=f=>new URL('ocr/'+f,location.href).href;
+  const make=l=>Tesseract.createWorker(l,1,{workerPath:at('worker.min.js'),corePath:at('tesseract-core-simd-lstm.wasm.js'),langPath:at('').replace(/\/$/,''),workerBlobURL:false,cacheMethod:'none'});
+  const [kor,eng]=await Promise.all([make('kor'),make('eng')]);
+  return readers={kor,eng,last:{}};
+}
+async function closeReaders(){const r=readers;readers=null;if(r)await Promise.all([r.kor.terminate(),r.eng.terminate()]).catch(()=>{})}
+function canvasOf(r){
+  const c=document.createElement('canvas');c.width=r.w;c.height=r.h;const x=c.getContext('2d'),d=x.createImageData(r.w,r.h);
+  for(let i=0,j=0;i<r.px.length;i++,j+=4){d.data[j]=d.data[j+1]=d.data[j+2]=r.px[i];d.data[j+3]=255}
+  x.putImageData(d,0,0);return c;
+}
+async function ocr(r,o){
+  const w=readers[o.lang],k=o.psm+o.chars;
+  if(readers.last[o.lang]!==k){await w.setParameters({tessedit_pageseg_mode:o.psm,tessedit_char_whitelist:o.chars});readers.last[o.lang]=k}
+  return (await w.recognize(canvasOf(r))).data.text;
+}
+/* iPhone canvases stop working above about 16.7 million pixels */
+async function pixelsOf(blob){
+  const url=URL.createObjectURL(blob);
+  try{
+    const im=new Image();im.src=url;await im.decode();
+    const s=Math.min(1,Math.sqrt(16e6/(im.naturalWidth*im.naturalHeight))),c=document.createElement('canvas');
+    c.width=Math.floor(im.naturalWidth*s);c.height=Math.floor(im.naturalHeight*s);
+    const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+    const d=x.getImageData(0,0,c.width,c.height);c.width=c.height=0;return d;
+  }finally{URL.revokeObjectURL(url)}
+}
+
+function importState(s){['pick','busy','fail','review'].forEach(k=>{$('#im-'+k).hidden=k!==s});$('#imApply').hidden=s!=='review'}
+function openImport(){hideSheet();importState('pick');showPage($('#import'))}
+$('#updateBtn').onclick=$('#startBtn').onclick=openImport;
+$('#imBack').onclick=()=>{reading++;IM=null;hidePage($('#import'));closeReaders()};
+$('#imFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)readPicture(f)};
+$('#imPaste').onclick=async()=>{
+  try{
+    for(const it of await navigator.clipboard.read()){const t=it.types.find(t=>t.startsWith('image/'));if(t){readPicture(await it.getType(t));return}}
+    toast('복사해 둔 사진이 없어요');
+  }catch(e){toast('붙여넣지 못했어요. 사진 고르기를 써 주세요')}
+};
+$('#imRetry').onclick=()=>importState('pick');
+
+async function readPicture(blob){
+  const my=++reading,bar=f=>{$('#imBar').style.width=Math.round(f*100)+'%'};
+  importState('busy');bar(.03);$('#imStep').textContent='사진 여는 중';
+  let why='사진을 열지 못했어요. 다른 사진으로 해 보세요.';
+  try{
+    const img=await pixelsOf(blob);
+    why='글자 읽는 기능을 불러오지 못했어요. 인터넷이 되는 곳에서 다시 해 주세요.';
+    $('#imStep').textContent='글자 읽을 준비 중';await getReaders();if(my!==reading)return;
+    why='표를 읽다가 문제가 생겼어요. 다시 해 주세요.';
+    $('#imStep').textContent='이름과 시간 읽는 중';bar(.1);
+    const read=await parseSheet(img,ocr,{known:new Set([...Object.keys(data.people),...allNames()]),onProgress:f=>{if(my===reading)bar(.1+f*.9)}});
+    if(my!==reading)return;
+    if(!everyTrip(read).length){why='등원표나 하원표를 찾지 못했어요. 표의 선이 보이도록, 기울어지지 않은 캡처 사진을 골라 주세요.';throw new Error('no table')}
+    applyFixes(read);
+    IM={read,doubts:nameDoubts(read).map(d=>({...d,was:d.name}))};renderReview();importState('review');$('#import .page-body').scrollTop=0;
+  }catch(e){if(my!==reading)return;$('#imWhy').textContent=why;importState('fail')}
+  finally{if(my===reading)closeReaders()}
+}
+
+const pic=ink=>ink?`<img alt="표에 적힌 글자" src="${canvasOf(raster(ink,30,4)).toDataURL()}">`:'';
+function renderReview(){
+  const {read,doubts}=IM,count=ts=>`${ts.length}대 ${ts.reduce((n,t)=>n+t.people.length,0)}명`;
+  $('#imSum').innerHTML=`<b>${md(read.date)?md(read.date)+' 적용':'송영표'}</b><span>${TABLES.filter(k=>read[k].length).map(k=>`${TNAME[k]} ${count(read[k])}`).join('<br>')}</span>`;
+  const heads=everyTrip(read).filter(t=>t.check);IM.heads=heads;
+  const times=everyTrip(read).flatMap(t=>t.people.filter(p=>!p.time||p.timeCheck).map(p=>({t,p})));IM.times=times;
+  $('#imDoubtBox').hidden=!doubts.length&&!heads.length&&!times.length;
+  $('#imDoubts').innerHTML=doubts.map((d,i)=>`<div class="doubt">${pic(d.people[0].ink)}<input data-i="${i}" value="${esc(d.name)}" aria-label="이름" autocomplete="off">`+
+      (d.like?`<button data-like="${i}">${esc(d.like)}(으)로 바꾸기</button>`:'')+`</div>`).join('')+
+    heads.map((t,i)=>`<div class="doubt"><span>차 이름</span><input data-h="${i}" value="${esc(t.car)}" aria-label="차 이름" autocomplete="off"></div>`).join('')+
+    times.map(({p},i)=>`<div class="doubt">${pic(p.timeInk)}<input data-t="${i}" type="time" value="${p.time?p.time.padStart(5,'0'):''}" aria-label="${esc(p.name)} 시간"><span>${esc(p.name)} 님 시간</span></div>`).join('');
+  renderDiff();
+}
+const TNAME={weekday:'평일 등원',sat:'토요일 등원',weekdayOut:'평일 하원',satOut:'토요일 하원'};
+const KIND={new:'추가',gone:'빠짐',car:'차 변경',days:'요일',time:'시간'};
+function renderDiff(){
+  const {read}=IM,old=data.sheet;
+  const block=(label,a,b)=>{if(!b.length||!a||!a.length)return '';const d=diffTable(a,b);
+    return `<h3>${label} ${d.length?`<span>${d.length}건 바뀜</span>`:'<span>그대로예요</span>'}</h3>`+d.map(x=>`<div class="df ${x.kind}"><i>${KIND[x.kind]}</i><b>${esc(x.name)}</b><span>${esc(x.text)}</span></div>`).join('')};
+  $('#imDiff').innerHTML=old?TABLES.map(k=>block(TNAME[k],old[k],read[k])).join(''):'';
+  const ch=read.chairs.filter(n=>personOf(n).chair===undefined);
+  $('#imChairs').hidden=!ch.length;$('#imChairs').innerHTML=`${CHAIR}<span>특이사항에 휠체어가 적힌 <b>${ch.map(esc).join(', ')}</b> 님은 휠체어로 표시할게요</span>`;
+}
+$('#imDoubts').oninput=e=>{
+  const d=e.target.dataset,v=e.target.value.replace(/\s/g,'');
+  if(d.i!==undefined)IM.doubts[+d.i].people.forEach(p=>{p.name=v});
+  if(d.h!==undefined)IM.heads[+d.h].car=e.target.value.trim();
+  if(d.t!==undefined)IM.times[+d.t].p.time=v.replace(/^0/,'');
+  renderDiff();
+};
+$('#imDoubts').onclick=e=>{const b=e.target.closest('[data-like]');if(!b)return;const inp=b.parentNode.querySelector('input');inp.value=IM.doubts[+b.dataset.like].like;inp.dispatchEvent(new Event('input',{bubbles:true}));b.remove()};
+$('#imApply').onclick=()=>{
+  const first=!data.sheet,before=JSON.stringify(data);
+  IM.doubts.forEach(d=>{const v=d.people[0].name;if(d.was&&v&&v!==d.was)data.fixes[d.was]=v});
+  applySheet(IM.read);IM=null;hidePage($('#import'));commit();
+  if(first)openChairs();else toast('새 송영표로 바꿨어요',()=>{data=JSON.parse(before)});
+};
+
+/* Menu: wheelchairs, backup file, clear all. */
+$('#menuBtn').onclick=()=>{$('#ver').textContent=`버전 ${VER.slice(0,7)}`;wipe(false);showSheet($('#menu'))};
+$('#mChairs').onclick=openChairs;
+$('#mExport').onclick=async()=>{
+  const name=`송영-${ymd(new Date())}.json`,file=new File([JSON.stringify(backupOf())],name,{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+$('#mFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const before=JSON.stringify(data);let ok=false;try{ok=restoreBackup(JSON.parse(await f.text()))}catch(err){}
+  if(!ok){toast('이 앱의 백업 파일이 아니에요');return}
+  hideSheet();commit();toast('백업을 불러왔어요',()=>{data=JSON.parse(before)});
+};
+let wipeT=0;
+function wipe(on){clearTimeout(wipeT);$('#mWipe').classList.toggle('armed',on);$('#mWipe').textContent=on?'한 번 더 누르면 모두 지워져요':'이 폰에서 모두 지우기';if(on)wipeT=setTimeout(()=>wipe(false),3000)}
+$('#mWipe').onclick=()=>{
+  if(!$('#mWipe').classList.contains('armed')){wipe(true);return}
+  const before=JSON.stringify(data);data=emptyData();newDay();hideSheet();commit();toast('모두 지웠어요',()=>{data=JSON.parse(before)});
+};
+
+loadData();pickLeg();render();
+/* back in the app in the afternoon: show 하원. On a new day: clear 도착 완료 and past 결석 and show the new weekday */
+const now=()=>ymd(new Date())+(new Date().getHours()>=13?'pm':'am');
+let seen=now();
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible')return;
+  const t=now();if(t===seen)return;
+  seen=t;newDay();dow=todayDow()||1;pickLeg();closeCar();hidePage($('#absent'));commit();
+});
+/* get the reader's files into the offline cache once, so a new 송영표 can be read without a signal */
+if('serviceWorker' in navigator)navigator.serviceWorker.ready.then(()=>setTimeout(()=>
+  ['tesseract.min.js','worker.min.js','tesseract-core-simd-lstm.wasm.js','kor.traineddata.gz','eng.traineddata.gz'].reduce((p,f)=>p.then(()=>fetch('ocr/'+f)),Promise.resolve()).catch(()=>{}),4000));
+
+})();
+</script>
+<script>
+if('serviceWorker' in navigator){
+  // A new version reloads the page, but never while a page or sheet is open.
+  let had=navigator.serviceWorker.controller, pending=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had){had=true;return}if(document.body.classList.contains('lock'))pending=true;else location.reload()});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    document.addEventListener('visibilitychange',()=>{
+      if(document.visibilityState==='visible')reg.update().catch(()=>{});
+      else if(pending&&!document.body.classList.contains('lock'))location.reload();
+    });
+  }).catch(()=>{});
+}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+</script>
+</body>
+</html>

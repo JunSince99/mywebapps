@@ -1,0 +1,17 @@
+{
+  "name": "어르신 놀이",
+  "short_name": "어르신 놀이",
+  "description": "태블릿에서 만지기만 하면 되는 인지활동 놀이 23가지",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#e9f3e2",
+  "theme_color": "#2f6b34",
+  "icons": [
+    { "src": "icons/icon-192.png?v=1", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png?v=1", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png?v=1", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
