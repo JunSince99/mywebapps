@@ -44,9 +44,9 @@ const BOWL = c => `<svg viewBox="0 0 600 400" aria-hidden="true"><ellipse cx="30
 // 난이도: 자동이면 1단계에서 시작해 하시는 대로 오르내리고, 숫자를 고르면 그 단계에 머문다
 const LEVELS = { auto: '잘하시면 저절로 올라가요', 1: '가장 쉬워요', 2: '쉬워요', 3: '보통이에요', 4: '어려워요', 5: '가장 어려워요' }, OLD = { easy: '1', mid: '3', hard: '5' };
 const range = () => S.level === 'auto' ? [1, 5] : [+S.level, +S.level];
-const VOICE_NAMES = { f5: 1, m5: 1, device: 1 };
-let S = { slow: true, sound: true, voice: 'f5', level: 'auto', at: {} };
-try { const o = JSON.parse(localStorage.getItem(KEY)) || {}; S = { slow: o.slow !== false, sound: o.sound !== false, voice: VOICE_NAMES[o.voice] ? o.voice : 'f5', level: LEVELS[o.level] ? String(o.level) : OLD[o.level] || 'auto', at: o.at || {} }; } catch (e) {}
+const VOICE_NAMES = { f2: 1, device: 1 };
+let S = { slow: true, sound: true, voice: 'f2', level: 'auto', at: {} };
+try { const o = JSON.parse(localStorage.getItem(KEY)) || {}; S = { slow: o.slow !== false, sound: o.sound !== false, voice: VOICE_NAMES[o.voice] ? o.voice : 'f2', level: LEVELS[o.level] ? String(o.level) : OLD[o.level] || 'auto', at: o.at || {} }; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const played = {};                                 // 켜 둔 동안 덜 한 활동부터 권하려고 센다. 끄면 사라진다
 save(); Sound.on = S.sound; Sound.voice = S.voice; Sound.ready('');

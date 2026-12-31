@@ -17,7 +17,7 @@
 
 ## Voices
 
-Speech is pre-recorded: `src/voices.js` maps each phrase to a pack in `src/voice/<f5|m5>/<activity>.js` (base64 mp3, 24 kHz mono).
+Speech is pre-recorded: `src/voices.js` maps each phrase to a pack in `src/voice/f2/<activity>.js` (base64 mp3, 24 kHz mono).
 Made with Supertonic 3 (Supertone Inc., OpenRAIL-M) through sherpa-onnx. A phrase that has no recording is read by the device's own Korean voice,
 so new questions still talk, only in the other voice, until the recordings are regenerated.
 In spoken text, U+2005 marks a place where two recordings are joined; it is shown as a normal space.

@@ -5,7 +5,7 @@ const PREFIX = 'senior-play-';
 const CACHE = PREFIX + '__VERSION__';
 const ASSETS = __ASSETS__;
 // Recorded voices (voice/<name>/<pack>.js?v=hash) are large, so they are saved when first used, not at install.
-const VOICE = PREFIX + 'voice';
+const VOICE = PREFIX + 'voice-f2';
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
